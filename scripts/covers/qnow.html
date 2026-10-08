@@ -1,0 +1,137 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover f1=fig-1 f2=fig-2" />
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=block" />
+<style>
+:root{--bg:#EEF1F0;--panel:#FFFFFF;--bar:#F3F5F4;--chip:#F6F8F7;--line:#DDE3E1;--fg:#232729;--muted:#68737A;--accent:#3FB8AF;--teal:#4ECDC4;--ink:#333333;--grid:rgba(35,39,41,.045);--glow:rgba(78,205,196,.18);--glow2:rgba(214,170,200,.22)}
+.stack span{background:#fff}
+.logo{width:92px;height:92px;border-radius:24px;margin-bottom:30px;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+.win.main,.win.side{background:transparent;border:0;box-shadow:none;overflow:visible}
+.cover .main{left:960px;top:64px;width:1000px;height:780px;zoom:1;z-index:2}
+.cover .side{left:870px;top:560px;width:360px;height:640px;zoom:.8;z-index:3}
+.phone{position:absolute;width:330px;height:690px;border-radius:52px;background:#1b1d1f;padding:11px;box-shadow:0 60px 100px -45px rgba(20,40,40,.45),0 0 0 1.5px #3a3d40 inset}
+.scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#F8F9FA}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:100px;height:28px;border-radius:20px;background:#1b1d1f;z-index:5}
+.status{display:flex;justify-content:space-between;padding:15px 28px 0;font-size:13px;font-weight:600}
+.app{padding:16px 18px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.top b{font-family:"Fraunces";font-variation-settings:"SOFT" 100;font-weight:560;font-size:22px}
+.top img{width:30px;height:30px;border-radius:8px}
+.tabs{display:flex;gap:6px;margin-top:14px;background:#ECEFF1;border-radius:12px;padding:4px}
+.tabs span{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:9px;color:var(--muted)}
+.tabs span.on{background:#fff;color:var(--fg);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.qcard .n{font-weight:600;font-size:15px}
+.qcard .b{font-size:12px;color:var(--muted);margin-top:2px}
+.pos{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+.pos b{font-family:"Fraunces";font-size:56px;line-height:.9;color:var(--ink)}
+.pos span{font-size:13px;color:var(--muted);padding-bottom:6px}
+.bar2{height:8px;border-radius:5px;background:#E6EBEA;margin-top:12px;overflow:hidden}
+.bar2 i{display:block;height:100%;width:68%;background:linear-gradient(90deg,#4ECDC4,#9fd9d3)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;background:#D4EDDA;color:#1f7a37}
+.btnq{margin-top:12px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:600;font-size:14px}
+.btnq.dark{background:var(--ink);color:#fff}
+.btnq.line{border:1px solid var(--line);color:var(--fg);background:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1F2;font-size:13.5px}
+.row:last-child{border:0}
+.row .p{width:30px;height:30px;border-radius:50%;background:#ECEFF1;display:grid;place-items:center;font-size:12px;font-weight:600}
+.row .s{margin-left:auto;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:9px;background:var(--ink);color:#fff}
+.row.now{background:#E8F8F6;margin:0 -14px;padding:10px 14px;border-radius:12px;border:0}
+.row.now .p{background:var(--teal);color:#fff}
+.ar{font-family:"Cairo";direction:rtl}
+.mapbox{position:absolute;inset:0;background:#E9EEEC}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:14px 20px 24px;box-shadow:0 -20px 40px -20px rgba(0,0,0,.2)}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDE3E1;margin:0 auto 12px}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+
+<div class="copy">
+  <img class="logo" src="assets/qnow-logo.png" alt="" />
+  <div class="eyebrow">Mobile · full-stack</div>
+  <h1 class="title">Q<em>Now.</em></h1>
+  <p class="tagline">Skip the line, keep your place.</p>
+  <p class="desc">Virtual queues for businesses and their customers, in English, French and Arabic, synced live on Supabase.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <!-- business owner -->
+  <div class="phone" style="left:370px;top:0;transform:rotate(3deg)">
+    <div class="scr"><div class="island"></div>
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="app">
+        <div class="top"><b>Your Queues</b><img src="assets/qnow-logo.png" alt="" /></div>
+        <div class="qcard">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="n">Pharmacie El Amel</div><div class="b">Counter queue</div></div><span class="st">● Active</span></div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <div style="flex:1;background:#F3F6F5;border-radius:12px;padding:9px 11px"><b style="font-size:20px">7</b><div style="font-size:11px;color:var(--muted)">waiting</div></div>
+            <div style="flex:1;background:#F3F6F5;border-radius:12px;padding:9px 11px"><b style="font-size:20px">~6 min</b><div style="font-size:11px;color:var(--muted)">Average Wait</div></div>
+          </div>
+        </div>
+        <div class="qcard" style="padding-bottom:6px">
+          <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px" class="mono">Waiting List</div>
+          <div class="row now"><span class="p">1</span>Yacine B.<span class="s">Serve</span></div>
+          <div class="row"><span class="p">2</span>Sara M.<span class="s" style="background:#ECEFF1;color:var(--fg)">Next</span></div>
+          <div class="row"><span class="p">3</span>Walk-in · added manually</div>
+          <div class="row"><span class="p">4</span>Amine K.</div>
+        </div>
+        <div class="btnq line">+ Add Customer</div>
+      </div>
+    </div>
+  </div>
+  <!-- customer -->
+  <div class="phone" style="left:0;top:50px;transform:rotate(-4deg)">
+    <div class="scr"><div class="island"></div>
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="app">
+        <div class="top"><b>QNow</b><img src="assets/qnow-logo.png" alt="" /></div>
+        <div class="tabs"><span>Available Queues</span><span class="on">Joined Queues</span></div>
+        <div class="qcard">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div><div class="n">Pharmacie El Amel</div><div class="b">Bab Ezzouar · 650 m</div></div><span class="st">● Active</span></div>
+          <div class="pos"><b>#4</b><span>3 people ahead</span></div>
+          <div class="bar2"><i></i></div>
+          <div class="btnq dark">Notify me when it's my turn</div>
+          <div class="btnq line">Leave Queue</div>
+        </div>
+        <div class="qcard ar" style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">طابوري</span><span style="font-size:12px;color:var(--muted)">العربية · Français · English</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="phone" style="left:15px;top:0;height:630px;transform:rotate(-2deg)">
+    <div class="scr"><div class="island"></div>
+      <div class="mapbox"><svg id="map" viewBox="0 0 308 608" width="100%" height="100%"></svg></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="font-family:'Fraunces';font-weight:560;font-size:19px">Available Queues</div>
+        <div class="row"><span class="p" style="background:#E8F8F6">💊</span>Pharmacie El Amel<span style="margin-left:auto;font-size:12px;color:var(--muted)">7 waiting</span></div>
+        <div class="row"><span class="p" style="background:#F3EEF8">✉</span>Bureau de poste<span style="margin-left:auto;font-size:12px;color:var(--muted)">12 waiting</span></div>
+        <div class="row"><span class="p" style="background:#FFF3E2">✂</span>Barber Shop<span style="margin-left:auto;font-size:12px;color:var(--muted)">3 waiting</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.FIG = { f1: [720, 760], f2: [380, 650] };</script>
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"flutter"},{icon:"dart"},{icon:"supabase"},{icon:"nodedotjs"},{icon:"firebase"}]);
+(() => {
+  const s = document.getElementById("map");
+  const r = rng(12);
+  for (let i = 0; i < 16; i++) S("rect", { x: r() * 280, y: r() * 380, width: 30 + r() * 60, height: 24 + r() * 50, rx: 6, fill: "#DCE3E0" }, s);
+  [["M-10 120 L320 70", 14], ["M70 -10 L120 620", 12], ["M-10 300 L320 330", 10], ["M235 -10 L210 620", 8]].forEach(([d, w]) => S("path", { d, stroke: "#F8F9FA", "stroke-width": w, fill: "none" }, s));
+  S("path", { d: "M-10 225 C 80 205, 140 265, 320 235", stroke: "#BFD9DD", "stroke-width": 16, fill: "none", opacity: .8 }, s);
+  [[96, 160, "#3FB8AF", "7"], [205, 110, "#333333", "12"], [168, 300, "#C79BC0", "3"]].forEach(([x, y, c, n]) => {
+    S("circle", { cx: x, cy: y, r: 26, fill: c, opacity: .15 }, s);
+    S("circle", { cx: x, cy: y, r: 15, fill: c, stroke: "#fff", "stroke-width": 3 }, s);
+    const t = S("text", { x, y: y + 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff" }, s); t.textContent = n;
+  });
+  S("circle", { cx: 132, cy: 228, r: 8, fill: "#3B82F6", stroke: "#fff", "stroke-width": 3 }, s);
+})();
+</script>
+</body></html>

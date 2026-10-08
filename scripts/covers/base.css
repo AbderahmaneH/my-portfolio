@@ -1,0 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=block");
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1800px; height: 1012px; overflow: hidden; }
+body {
+  font-family: "Geist", system-ui, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* atmosphere */
+.bg-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(1200px 800px at 70% 40%, #000 30%, transparent 80%);
+}
+.bg-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 78% 30%, var(--glow) 0%, transparent 65%),
+    radial-gradient(700px 500px at 0% 100%, var(--glow2) 0%, transparent 60%);
+}
+.bg-art { position: absolute; inset: 0; pointer-events: none; }
+
+/* left copy */
+.copy { position: absolute; left: 104px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
+.eyebrow { font-family: "Geist Mono", monospace; font-size: 17px; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 14px; }
+.eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--accent); }
+.title { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100, "opsz" 144; font-weight: 420; font-size: 112px; line-height: .95; letter-spacing: -.03em; margin-top: 26px; }
+.title em { font-style: italic; font-weight: 360; color: var(--accent); }
+.tagline { font-family: "Instrument Serif", serif; font-style: italic; font-size: 38px; line-height: 1.15; margin-top: 30px; color: var(--fg); opacity: .92; }
+.desc { font-size: 22px; line-height: 1.5; margin-top: 18px; color: var(--muted); max-width: 560px; }
+.stack { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+.stack span { width: 58px; height: 58px; border-radius: 14px; background: var(--chip); border: 1px solid var(--line); display: grid; place-items: center; }
+.stack span i { width: 30px; height: 30px; background: var(--fg); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.stack span b { font-family: "Geist Mono", monospace; font-size: 15px; font-weight: 500; color: var(--fg); }
+
+/* windows */
+.win { position: absolute; border-radius: 16px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 50px 110px -50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.03) inset; }
+.win .bar { height: 44px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: var(--bar); border-bottom: 1px solid var(--line); }
+.win .bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+.win .bar i:nth-child(1) { background: #d9a49b; }
+.win .bar i:nth-child(2) { background: #dcc59a; }
+.win .bar i:nth-child(3) { background: #a9c3a4; }
+.win .bar .url { margin-left: 16px; flex: 1; height: 26px; border-radius: 8px; background: var(--chip); font-family: "Geist Mono", monospace; font-size: 13px; color: var(--muted); display: flex; align-items: center; padding: 0 12px; max-width: 520px; }
+.win .body { position: absolute; top: 44px; left: 0; right: 0; bottom: 0; }
+
+.cover .main { left: 858px; top: 92px; width: 1060px; height: 700px; zoom: .9; }
+.cover .side { left: 800px; top: 712px; width: 560px; height: 360px; z-index: 3; zoom: .86; }
+.fig .main, .fig .side { left: 60px; top: 50px; width: 1680px; height: 912px; }
+
+/* in-app UI atoms */
+.mono { font-family: "Geist Mono", monospace; }
+.lbl { font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.h { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 520; letter-spacing: -.01em; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-family: "Geist Mono", monospace; font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.card { background: var(--chip); border: 1px solid var(--line); border-radius: 12px; }
+svg text { font-family: "Geist Mono", monospace; }

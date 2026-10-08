@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#F3EEE6;--panel:#FFFFFF;--bar:#F1ECE4;--chip:#F6F1EA;--line:#E3D9CC;--fg:#1C1410;--muted:#7D6F64;--accent:#FF5A3C;--accent2:#1C1410;--grid:rgba(28,20,16,.045);--glow:rgba(255,90,60,.16);--glow2:rgba(255,190,120,.18)}
+.stack span{background:#fff}
+/* the "windows" here are bare stages holding phones */
+.win.main,.win.side{background:transparent;border:0;box-shadow:none;overflow:visible}
+.cover .main{left:1000px;top:70px;width:1000px;height:760px;zoom:1;z-index:2}
+.cover .side{left:840px;top:520px;width:360px;height:640px;zoom:.86;z-index:1}
+.fig .side{width:360px !important}
+.phone{position:absolute;width:330px;height:690px;border-radius:52px;background:#141010;padding:12px;box-shadow:0 60px 100px -40px rgba(60,30,10,.45),0 0 0 1.5px #3a2f2a inset}
+.scr{position:relative;width:100%;height:100%;border-radius:41px;overflow:hidden;background:#FFFBF6}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#141010;z-index:5}
+.status{display:flex;justify-content:space-between;padding:16px 28px 0;font-size:14px;font-weight:600}
+.app{padding:20px 22px}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px;letter-spacing:-.02em}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.ticket{margin-top:22px;border-radius:26px;background:var(--accent);color:#fff;padding:22px;position:relative;overflow:hidden}
+.ticket .k{font-family:"Geist Mono";font-size:11px;letter-spacing:.16em;opacity:.85}
+.ticket .num{font-family:"Bricolage Grotesque";font-weight:800;font-size:76px;letter-spacing:-.04em;line-height:1;margin-top:8px}
+.ticket .where{font-size:14px;opacity:.9;margin-top:6px}
+.ticket::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:24px solid rgba(255,255,255,.14)}
+.ahead{display:flex;gap:10px;margin-top:16px}
+.ahead .b{flex:1;border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+.ahead .b b{display:block;font-family:"Bricolage Grotesque";font-size:30px;font-weight:800}
+.ahead .b span{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:7px;margin-top:18px;align-items:center}
+.dots i{width:30px;height:30px;border-radius:50%;background:#EDE4D8}
+.dots i.me{background:var(--accent);box-shadow:0 0 0 5px rgba(255,90,60,.2)}
+.btn{margin-top:18px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:600;font-size:15px}
+.btn.dark{background:#1C1410;color:#fff}
+.btn.acc{background:var(--accent);color:#fff}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row .t{font-family:"Bricolage Grotesque";font-weight:800;font-size:18px;width:58px}
+.row .s{margin-left:auto;font-family:"Geist Mono";font-size:11px;padding:4px 8px;border-radius:7px;background:#F1E9DE;color:var(--muted)}
+.row.now{background:#FFF0EA;margin:0 -22px;padding:12px 22px;border-bottom:0}
+.row.now .s{background:var(--accent);color:#fff}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stats div{flex:1;border-radius:16px;padding:12px 14px;background:#1C1410;color:#fff}
+.stats div:last-child{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.stats b{font-family:"Bricolage Grotesque";font-size:26px;display:block}
+.stats span{font-size:11px;opacity:.7}
+.mapbox{position:absolute;inset:0;background:#EFE6DA}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:14px 22px 26px;box-shadow:0 -20px 40px -20px rgba(60,30,10,.25)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#E3D9CC;margin:0 auto 12px}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<svg class="bg-art" id="bgart" viewBox="0 0 1800 1012"></svg>
+
+<div class="copy">
+  <div class="eyebrow">Mobile · full-stack</div>
+  <h1 class="title">Q<em>Now.</em></h1>
+  <p class="tagline">Skip the line. Keep your place.</p>
+  <p class="desc">A cross-platform app that lets service businesses run live virtual waitlists, synced in real time on Supabase.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <!-- customer -->
+  <div class="phone" style="left:0;top:40px;transform:rotate(-4deg)">
+    <div class="scr"><div class="island"></div>
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="app">
+        <div class="brand"><i>Q</i>QNow</div>
+        <div class="ticket"><div class="k">YOUR TICKET</div><div class="num">A-24</div><div class="where">Downtown Barbers · Chair queue</div></div>
+        <div class="ahead"><div class="b"><b>4</b><span>people ahead</span></div><div class="b"><b>~12m</b><span>estimated wait</span></div></div>
+        <div class="dots"><i></i><i></i><i></i><i></i><i class="me"></i><span style="font-size:12px;color:var(--muted);margin-left:4px">you</span></div>
+        <div class="btn dark">Notify me when I'm next</div>
+        <div style="text-align:center;font-size:13px;color:var(--muted);margin-top:12px">Leave queue</div>
+      </div>
+    </div>
+  </div>
+  <!-- business -->
+  <div class="phone" style="left:380px;top:0;transform:rotate(3deg)">
+    <div class="scr"><div class="island"></div>
+      <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="app">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="brand"><i>Q</i>Live queue</div><span class="pill" style="border-color:#FF5A3C;color:#FF5A3C"><span class="dot"></span>open</span></div>
+        <div class="stats"><div><b>9</b><span>waiting now</span></div><div><b>A-20</b><span>serving</span></div></div>
+        <div style="margin-top:10px">
+          <div class="row now"><span class="t">A-21</span>Yacine B.<span class="s">called</span></div>
+          <div class="row"><span class="t">A-22</span>Sara M.<span class="s">2 min</span></div>
+          <div class="row"><span class="t">A-23</span>Walk-in<span class="s">6 min</span></div>
+          <div class="row"><span class="t">A-24</span>Amine K.<span class="s">12 min</span></div>
+          <div class="row" style="border:0"><span class="t">A-25</span>Lina H.<span class="s">15 min</span></div>
+        </div>
+        <div class="btn acc">Call next →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="phone" style="left:15px;top:0;transform:rotate(-2deg);height:630px">
+    <div class="scr"><div class="island"></div>
+      <div class="mapbox"><svg id="map" viewBox="0 0 306 606" width="100%" height="100%"></svg></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:20px">Queues near you</div>
+        <div class="row"><span class="dot"></span>City Clinic<span class="s">7 waiting</span></div>
+        <div class="row"><span class="dot" style="background:#1C1410"></span>Post office<span class="s">12 waiting</span></div>
+        <div class="row" style="border:0"><span class="dot" style="background:#FFB255"></span>Downtown Barbers<span class="s">4 waiting</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>window.FIG = { f1: [720, 740], f2: [370, 650] };</script>
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"flutter"},{icon:"dart"},{icon:"supabase"},{icon:"postgresql"}]);
+(() => {
+  const s = document.getElementById("map");
+  const r = rng(6);
+  for (let i = 0; i < 14; i++) S("rect", { x: r() * 280, y: r() * 360, width: 30 + r() * 60, height: 24 + r() * 50, rx: 6, fill: "#E5DACB" }, s);
+  [["M-10 120 L320 60", 14], ["M60 -10 L130 620", 12], ["M-10 300 L320 340", 10], ["M230 -10 L200 620", 8]].forEach(([d, w]) => S("path", { d, stroke: "#FFFBF6", "stroke-width": w, fill: "none" }, s));
+  S("path", { d: "M-10 220 C 80 200, 140 260, 320 230", stroke: "#BFD7E0", "stroke-width": 18, fill: "none", opacity: .7 }, s);
+  [[90, 150, "#FF5A3C", "7"], [200, 110, "#1C1410", "12"], [160, 300, "#FFB255", "4"]].forEach(([x, y, c, n]) => {
+    S("circle", { cx: x, cy: y, r: 26, fill: c, opacity: .15 }, s);
+    S("circle", { cx: x, cy: y, r: 15, fill: c, stroke: "#fff", "stroke-width": 3 }, s);
+    const t = S("text", { x, y: y + 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fff" }, s); t.textContent = n;
+  });
+  S("circle", { cx: 130, cy: 220, r: 8, fill: "#3B82F6", stroke: "#fff", "stroke-width": 3 }, s);
+})();
+(() => {
+  const s = document.getElementById("bgart");
+  for (let i = 0; i < 7; i++) S("rect", { x: 70 + i * 8, y: 820 - i * 10, width: 300, height: 70, rx: 35, fill: "none", stroke: "rgba(255,90,60,.08)" }, s);
+})();
+</script>
+</body></html>

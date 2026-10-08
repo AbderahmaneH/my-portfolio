@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#050E09;--panel:#08150E;--bar:#0B1B12;--chip:#0F2318;--line:#1B3A27;--fg:#F0FFF3;--muted:#84A891;--accent:#C6F432;--accent2:#38E1A0;--grid:rgba(198,244,50,.04);--glow:rgba(198,244,50,.13);--glow2:rgba(56,225,160,.10)}
+.hdr{position:absolute;left:24px;right:24px;top:20px;display:flex;align-items:center;justify-content:space-between}
+.hdr .h{font-size:24px}
+table{position:absolute;left:24px;top:76px;width:620px;border-collapse:collapse;font-size:14px}
+th{font-family:"Geist Mono";font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 8px 10px}
+td{padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap}
+td.n{font-weight:600}
+.pos{font-family:"Geist Mono";font-size:11px;padding:3px 7px;border-radius:6px;background:var(--chip);border:1px solid var(--line)}
+.m{display:flex;gap:5px}
+.m i{width:22px;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.m i b{position:absolute;inset:0;background:var(--accent2);opacity:.75}
+.ens{display:flex;align-items:center;gap:10px}
+.ens .t{width:120px;height:8px;border-radius:5px;background:var(--line);overflow:hidden}
+.ens .t i{display:block;height:100%;background:var(--accent)}
+.ens b{font-family:"Bricolage Grotesque";font-size:18px;width:34px;text-align:right}
+tr.cap td{background:rgba(198,244,50,.06)}
+.col{position:absolute;right:22px;top:76px;width:340px;display:flex;flex-direction:column;gap:14px}
+.col .card{padding:16px 18px}
+.cap-name{font-family:"Bricolage Grotesque";font-weight:800;font-size:38px;letter-spacing:-.02em;margin-top:8px}
+.cap-name span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#050E09;font-size:16px;vertical-align:middle;margin-left:8px}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<svg class="bg-art" id="bgart" viewBox="0 0 1800 1012"></svg>
+
+<div class="copy">
+  <div class="eyebrow">Sports analytics</div>
+  <h1 class="title">FPL Points<br/><em>Predictor.</em></h1>
+  <p class="tagline">Nine seasons of football, one forecast.</p>
+  <p class="desc">An ensemble of Random Forest, XGBoost and LightGBM that projects each player's Fantasy Premier League points.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">fpl-predictor / gameweek-forecast</div></div>
+  <div class="body">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:12px"><span class="h">Gameweek forecast</span><span class="pill">RF</span><span class="pill">XGBoost</span><span class="pill">LightGBM</span><span class="pill on">Ensemble</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Player</th><th>Pos</th><th>RF · XGB · LGBM</th><th>Projected pts</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="col">
+      <div class="card">
+        <div class="lbl">Model's captain</div>
+        <div class="cap-name">Salah <span>C</span></div>
+        <div style="color:var(--muted);font-size:13px;margin-top:4px">Highest projected haul this gameweek</div>
+      </div>
+      <div class="card"><div class="lbl">Projected XI</div><div id="pitch" style="height:230px;margin-top:10px"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="bar"><i></i><i></i><i></i><div class="url">pipeline / build_dataset.py</div></div>
+  <div class="body"><div id="pipe" style="position:absolute;inset:12px 16px"></div></div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"python"},{icon:"pandas"},{icon:"scikitlearn"},{text:"XGB"},{text:"LGBM"}]);
+const L = "#C6F432", G = "#38E1A0";
+const players = [["Salah","MID",9.1],["Haaland","FWD",8.6],["Palmer","MID",7.4],["Saka","MID",6.9],["Watkins","FWD",6.2],["Saliba","DEF",5.6],["Gabriel","DEF",5.3],["Mbeumo","MID",5.1],["Raya","GK",4.6]];
+const r = rng(4);
+document.getElementById("rows").innerHTML = players.map(([n, p, v], i) => {
+  const ms = [0, 1, 2].map(() => Math.min(100, (v / 10) * 100 + (r() - .5) * 18));
+  return `<tr class="${i === 0 ? "cap" : ""}"><td class="n">${n}</td><td><span class="pos">${p}</span></td><td><span class="m">${ms.map((m) => `<i><b style="width:${m}%"></b></i>`).join("")}</span></td><td><span class="ens"><span class="t"><i style="width:${v * 10}%"></i></span><b>${v.toFixed(1)}</b></span></td></tr>`;
+}).join("");
+
+/* pitch */
+(() => {
+  const s = svg(document.getElementById("pitch"), 300, 230);
+  S("rect", { x: 1, y: 1, width: 298, height: 228, rx: 10, fill: "rgba(56,225,160,.05)", stroke: "#1B3A27" }, s);
+  S("line", { x1: 1, x2: 299, y1: 115, y2: 115, stroke: "#1B3A27" }, s);
+  S("circle", { cx: 150, cy: 115, r: 28, fill: "none", stroke: "#1B3A27" }, s);
+  S("rect", { x: 90, y: 1, width: 120, height: 36, fill: "none", stroke: "#1B3A27" }, s);
+  S("rect", { x: 90, y: 193, width: 120, height: 36, fill: "none", stroke: "#1B3A27" }, s);
+  const rows = [[150], [50, 116, 184, 250], [60, 120, 180, 240], [110, 190]];
+  const ys = [208, 160, 100, 42];
+  rows.forEach((xs, i) => xs.forEach((x, j) => {
+    const cap = i === 2 && j === 1;
+    S("circle", { cx: x, cy: ys[i], r: 11, fill: cap ? L : "#0F2318", stroke: cap ? L : G, "stroke-width": 1.6 }, s);
+    if (cap) { const t = S("text", { x, y: ys[i] + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#050E09" }, s); t.textContent = "C"; }
+  }));
+})();
+
+/* data pipeline */
+(() => {
+  const s = svg(document.getElementById("pipe"), 528, 296);
+  const t = (x, y, txt, o = {}) => { const n = S("text", { x, y, "font-size": 11, fill: "#84A891", ...o }, s); n.textContent = txt; };
+  t(0, 16, "FPL HISTORY · 9 SEASONS", { "letter-spacing": "1.5" });
+  for (let i = 0; i < 9; i++) {
+    S("rect", { x: 0, y: 28 + i * 21, width: 120 + (i % 3) * 8, height: 15, rx: 4, fill: "#0F2318", stroke: "#1B3A27" }, s);
+    S("rect", { x: 0, y: 28 + i * 21, width: 30 + i * 9, height: 15, rx: 4, fill: G, opacity: .25 + i * .07 }, s);
+    t(140 + (i % 3) * 8, 39 + i * 21, "S" + (i + 1), { fill: "#F0FFF3", "font-size": 10 });
+  }
+  t(0, 240, "FBREF · DEFENSIVE STATS", { "letter-spacing": "1.5" });
+  for (let i = 0; i < 2; i++) S("rect", { x: 0, y: 250 + i * 20, width: 150, height: 14, rx: 4, fill: L, opacity: .22 + i * .2 }, s);
+  // merge curves
+  for (let i = 0; i < 9; i++) S("path", { d: `M170 ${35 + i * 21} C 240 ${35 + i * 21}, 240 148, 300 148`, fill: "none", stroke: G, opacity: .35 }, s);
+  for (let i = 0; i < 2; i++) S("path", { d: `M155 ${257 + i * 20} C 240 ${257 + i * 20}, 240 148, 300 148`, fill: "none", stroke: L, opacity: .6 }, s);
+  // merged table
+  S("rect", { x: 300, y: 98, width: 110, height: 100, rx: 10, fill: "#0F2318", stroke: G }, s);
+  for (let i = 0; i < 6; i++) S("line", { x1: 310, x2: 400, y1: 118 + i * 13, y2: 118 + i * 13, stroke: "#1B3A27" }, s);
+  t(355, 92, "player × gameweek", { "text-anchor": "middle", fill: "#F0FFF3" });
+  // models
+  ["RF", "XGB", "LGBM"].forEach((m, i) => {
+    S("path", { d: `M410 148 C 430 148, 430 ${92 + i * 56}, 446 ${92 + i * 56}`, fill: "none", stroke: G, opacity: .5 }, s);
+    S("rect", { x: 446, y: 78 + i * 56, width: 74, height: 28, rx: 8, fill: i === 2 ? L : "#0F2318", stroke: i === 2 ? L : "#1B3A27" }, s);
+    t(483, 96 + i * 56, m, { "text-anchor": "middle", fill: i === 2 ? "#050E09" : "#F0FFF3", "font-weight": 600 });
+  });
+  t(483, 260, "→ ensemble", { "text-anchor": "middle", fill: L });
+})();
+
+/* background: pitch lines */
+(() => {
+  const s = document.getElementById("bgart");
+  S("circle", { cx: 160, cy: 506, r: 230, fill: "none", stroke: "rgba(198,244,50,.06)", "stroke-width": 2 }, s);
+  S("line", { x1: 160, x2: 160, y1: 0, y2: 1012, stroke: "rgba(198,244,50,.05)", "stroke-width": 2 }, s);
+  S("rect", { x: -100, y: 300, width: 160, height: 412, fill: "none", stroke: "rgba(198,244,50,.05)", "stroke-width": 2 }, s);
+})();
+</script>
+</body></html>

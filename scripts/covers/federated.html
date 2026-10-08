@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover f2=fig-1" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#101816;--panel:#141E1B;--bar:#18231F;--chip:#1B2824;--line:#273731;--fg:#E6EEEA;--muted:#8FA39B;--accent:#8FB8AE;--accent2:#E3C9A1;--grid:rgba(143,184,174,.045);--glow:rgba(143,184,174,.13);--glow2:rgba(227,201,161,.07)}
+.hdr{position:absolute;left:24px;right:24px;top:20px;display:flex;align-items:center;justify-content:space-between}
+.hdr .h{font-size:24px}
+.net{position:absolute;left:10px;top:70px;width:640px;height:570px}
+.col{position:absolute;right:22px;top:76px;width:370px;display:flex;flex-direction:column;gap:14px}
+.col .card{padding:16px 18px}
+.row{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .bar{width:110px;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--accent)}
+.prog{width:200px;height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:28%;background:linear-gradient(90deg,var(--accent),#cfe3dc)}
+.split{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.split>div{position:relative;border-right:1px solid var(--line)}
+.split>div:last-child{border-right:0}
+.split .lbl{position:absolute;left:18px;top:14px}
+.split .k{position:absolute;left:18px;bottom:14px;font-size:13px;color:var(--fg)}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<svg class="bg-art" id="bgart" viewBox="0 0 1800 1012"></svg>
+
+<div class="copy">
+  <div class="eyebrow">Federated learning</div>
+  <h1 class="title">Private<br/><em>Faces.</em></h1>
+  <p class="tagline">A shared model, trained on faces it never sees.</p>
+  <p class="desc">A FaceNet model trained across devices with Flower and FedAvg. Every photo stays on the phone that took it; only model updates travel.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">flower://federation/monitor</div></div>
+  <div class="body">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:14px"><span class="h">Federation monitor</span><span class="pill on">FedAvg</span><span class="pill">Flower</span><span class="pill">FaceNet</span><span class="pill">+ spreadout</span></div>
+      <div style="text-align:right"><div class="lbl">Round 14 / 50</div><div class="prog"><i></i></div></div>
+    </div>
+    <div class="net" id="net"></div>
+    <div class="col">
+      <div class="card">
+        <div class="lbl" style="margin-bottom:6px">Clients · local training</div>
+        <div id="clients"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Global loss</div>
+        <div id="loss" style="height:120px;margin-top:8px"></div>
+      </div>
+      <div class="card" style="display:flex;align-items:center;gap:12px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8FB8AE" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <div style="font-size:14px;line-height:1.35">Raw images: <b style="color:var(--accent)">on-device only</b><br/><span style="color:var(--muted)">Server receives weights, never faces.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="bar"><i></i><i></i><i></i><div class="url">embeddings.ipynb</div></div>
+  <div class="body">
+    <div class="split">
+      <div><span class="lbl">Local rounds only</span><div id="sc1" style="position:absolute;inset:36px 20px 40px"></div><span class="k" style="color:var(--muted)">classes collapse</span></div>
+      <div><span class="lbl" style="color:var(--accent)">With spreadout regularizer</span><div id="sc2" style="position:absolute;inset:36px 20px 40px"></div><span class="k">identities stay separable</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"pytorch"},{icon:"python"},{text:"FL"}]);
+const R = rng(7);
+const A = "#8FB8AE", W = "#E6EEEA", AMB = "#E3C9A1";
+
+/* network */
+(() => {
+  const s = svg(document.getElementById("net"), 640, 570);
+  const cx = 320, cy = 290;
+  for (let r = 70; r <= 260; r += 48) S("circle", { cx, cy, r, fill: "none", stroke: "#273731", "stroke-dasharray": "2 6" }, s);
+  const n = 8, pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2 + 0.2;
+    pts.push([cx + Math.cos(a) * 240, cy + Math.sin(a) * 215]);
+  }
+  pts.forEach(([x, y], i) => {
+    S("line", { x1: cx, y1: cy, x2: x, y2: y, stroke: "#2E4640", "stroke-width": 1.4 }, s);
+    // packets along the link
+    for (let k = 0; k < 3; k++) {
+      const t = 0.18 + k * 0.24 + R() * 0.06;
+      const up = i % 2 === 0;
+      S("circle", { cx: cx + (x - cx) * t, cy: cy + (y - cy) * t, r: up ? 3.2 : 2.6, fill: up ? A : AMB, opacity: 0.4 + t * 0.6 }, s);
+    }
+  });
+  pts.forEach(([x, y], i) => {
+    const g = S("g", { transform: `translate(${x - 30} ${y - 30})` }, s);
+    S("rect", { width: 60, height: 60, rx: 14, fill: "#1B2824", stroke: i === 2 ? A : "#2E4640", "stroke-width": i === 2 ? 2 : 1.2 }, g);
+    S("circle", { cx: 30, cy: 25, r: 8, fill: "none", stroke: W, "stroke-width": 1.6, opacity: .85 }, g);
+    S("path", { d: "M16 46 q14 -16 28 0", fill: "none", stroke: W, "stroke-width": 1.6, opacity: .85 }, g);
+    const t = S("text", { x: 30, y: 78, "text-anchor": "middle", "font-size": 11, fill: "#8FA39B" }, g);
+    t.textContent = "client_0" + (i + 1);
+  });
+  // server
+  S("circle", { cx, cy, r: 58, fill: "rgba(143,184,174,.08)", stroke: "rgba(143,184,174,.4)" }, s);
+  S("circle", { cx, cy, r: 36, fill: "#141E1B", stroke: A, "stroke-width": 2.2 }, s);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    S("circle", { cx: cx + Math.cos(a) * 16, cy: cy + Math.sin(a) * 16, r: 3, fill: A }, s);
+    S("line", { x1: cx, y1: cy, x2: cx + Math.cos(a) * 16, y2: cy + Math.sin(a) * 16, stroke: A, "stroke-width": 1, opacity: .6 }, s);
+  }
+  S("circle", { cx, cy, r: 5, fill: AMB }, s);
+  const lab = S("text", { x: cx, y: cy + 82, "text-anchor": "middle", "font-size": 13, fill: W }, s);
+  lab.textContent = "server · aggregate";
+})();
+
+/* clients list */
+document.getElementById("clients").innerHTML = [92, 64, 100, 38, 80].map((p, i) =>
+  `<div class="row"><span class="mono">client_0${i + 1}</span><span style="color:var(--muted);font-size:12px" class="mono">${p === 100 ? "sent Δw" : "epoch " + Math.ceil(p / 20) + "/5"}</span><span class="bar"><i style="width:${p}%;${p === 100 ? "background:#E3C9A1" : ""}"></i></span></div>`).join("");
+
+/* loss sparkline */
+(() => {
+  const s = svg(document.getElementById("loss"), 330, 120);
+  let d = "", y = 18;
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    y = 18 + 82 * (1 - Math.exp(-i / 11)) + (R() - .5) * 7 * Math.exp(-i / 30);
+    pts.push([i * 6.6, y]);
+  }
+  d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const grad = S("linearGradient", { id: "lg", x1: 0, x2: 0, y1: 0, y2: 1 }, S("defs", {}, s));
+  S("stop", { offset: 0, "stop-color": A, "stop-opacity": .35 }, grad);
+  S("stop", { offset: 1, "stop-color": A, "stop-opacity": 0 }, grad);
+  S("path", { d: d + " L330 120 L0 120 Z", fill: "url(#lg)" }, s);
+  S("path", { d, fill: "none", stroke: A, "stroke-width": 2 }, s);
+  S("line", { x1: 92, x2: 92, y1: 0, y2: 120, stroke: AMB, "stroke-dasharray": "3 4" }, s);
+})();
+
+/* embedding scatters */
+const PAL = ["#8FB8AE", "#E3C9A1", "#B7AEDB", "#E2B3C4", "#9DB6C8", "#D9D3A0", "#A8C3A0", "#E3A3A0"];
+function scatter(el, spread, seed) {
+  const r = rng(seed);
+  const s = svg(el, 240, 220);
+  const cx = 120, cy = 110;
+  S("circle", { cx, cy, r: 95, fill: "none", stroke: "#273731" }, s);
+  PAL.forEach((c, k) => {
+    const a = k / PAL.length * Math.PI * 2;
+    const rad = spread ? 72 : 14 + r() * 10;
+    const mx = cx + Math.cos(a) * rad + (spread ? 0 : (r() - .5) * 18);
+    const my = cy + Math.sin(a) * rad + (spread ? 0 : (r() - .5) * 18);
+    for (let i = 0; i < 16; i++) {
+      const g = () => (r() + r() + r() - 1.5) * (spread ? 9 : 14);
+      S("circle", { cx: mx + g(), cy: my + g(), r: 2.6, fill: c, opacity: .9 }, s);
+    }
+  });
+}
+scatter(document.getElementById("sc1"), false, 3);
+scatter(document.getElementById("sc2"), true, 3);
+
+/* background constellation */
+(() => {
+  const s = document.getElementById("bgart");
+  const r = rng(11);
+  const P = Array.from({ length: 40 }, () => [r() * 760, 40 + r() * 940]);
+  P.forEach((p, i) => {
+    P.slice(i + 1).forEach((q) => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 130) S("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: "rgba(143,184,174,.06)" }, s); });
+    S("circle", { cx: p[0], cy: p[1], r: 2, fill: "rgba(143,184,174,.2)" }, s);
+  });
+})();
+</script>
+</body></html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover f2=fig-1" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#17120F;--panel:#1C1613;--bar:#211A16;--chip:#271F1A;--line:#3A2E26;--fg:#F2E9E1;--muted:#AE9C8E;--accent:#D49A7A;--accent2:#E8C99B;--grid:rgba(212,154,122,.045);--glow:rgba(212,154,122,.13);--glow2:rgba(232,201,155,.06)}
+.map{position:absolute;left:0;top:0;width:690px;height:656px;border-right:1px solid var(--line)}
+.map canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:20px;top:18px;display:flex;gap:10px;align-items:center}
+.legend{position:absolute;left:20px;bottom:20px;right:20px;padding:14px 16px;background:rgba(28,22,19,.86);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px)}
+.legend .ticks{display:flex;justify-content:space-between;font-family:"Geist Mono";font-size:12px;color:var(--muted);margin-top:10px}
+.legend .ramp{height:8px;border-radius:5px;background:linear-gradient(90deg,#8E4A33,#C47F5E 40%,#E2B897 75%,#EED3B4);position:relative}
+.legend .ramp i{position:absolute;right:-7px;top:-5px;width:18px;height:18px;border-radius:50%;background:#FFF4E8;box-shadow:0 0 0 5px rgba(255,209,102,.3)}
+.col{position:absolute;right:20px;top:20px;width:330px;display:flex;flex-direction:column;gap:14px}
+.col .card{padding:16px 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.grid4{position:absolute;inset:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid4 div{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid4 canvas{width:100%;height:100%;display:block}
+.grid4 span{position:absolute;left:10px;bottom:8px;font-family:"Geist Mono";font-size:11px;color:var(--fg);background:rgba(14,8,4,.7);padding:2px 6px;border-radius:5px}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<svg class="bg-art" id="bgart" viewBox="0 0 1800 1012"></svg>
+
+<div class="copy">
+  <div class="eyebrow">Remote sensing</div>
+  <h1 class="title">Urban<br/><em>Sprawl.</em></h1>
+  <p class="tagline">Algiers, Oran, Sétif and Ghardaïa, read from orbit.</p>
+  <p class="desc">Twenty-four years of urban growth, measured from Landsat with one global XGBoost classifier on Google Earth Engine.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">code.earthengine.google.com · urban-sprawl</div></div>
+  <div class="body">
+    <div class="map"><canvas id="map"></canvas>
+      <div class="hud"><span class="pill on">Built-up by epoch</span><span class="pill">Landsat</span><span class="pill">XGBoost</span></div>
+      <div class="legend">
+        <div class="lbl" style="margin-bottom:10px">First classified as built-up</div>
+        <div class="ramp"><i></i></div>
+        <div class="ticks"><span>2000</span><span>2010</span><span>2020</span><span>2024</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="lbl">Built-up growth · 2000 → 2024</div><div id="growth" style="margin-top:12px"></div></div>
+      <div class="card"><div class="lbl">Global XGBoost</div>
+        <div style="display:flex;gap:18px;margin-top:10px"><div><div class="h" style="font-size:30px">88.6%</div><div style="font-size:12px;color:var(--muted)">test accuracy</div></div><div><div class="h" style="font-size:30px">0.894</div><div style="font-size:12px;color:var(--muted)">F1 score</div></div></div>
+      </div>
+      <div class="card"><div class="lbl">Inputs</div>
+        <div class="chips"><span class="pill">Landsat 5 · 8 · 9</span><span class="pill">GHSL labels</span><span class="pill">SWIR · thermal · NDBI · NDVI</span><span class="pill on">4 cities × 4 epochs</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="bar"><i></i><i></i><i></i><div class="url">results / growth_by_city</div></div>
+  <div class="body"><div id="bars" style="position:absolute;inset:18px 24px"></div></div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"python"},{icon:"googleearth"},{text:"XGB"},{text:"GEE"}]);
+const RAMP = ["#8E4A33", "#AD6448", "#C47F5E", "#D49A7A", "#E2B897", "#EED3B4"];
+
+// value noise
+function noise2(seed) {
+  const r = rng(seed), P = Array.from({ length: 512 }, () => r());
+  const h = (x, y) => P[((x * 73856093) ^ (y * 19349663)) & 511];
+  const sm = (t) => t * t * (3 - 2 * t);
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+    return a + (b - a) * sm(xf) + (c - a) * sm(yf) + (a - b - c + d) * sm(xf) * sm(yf);
+  };
+}
+function fbm(n, x, y) { let v = 0, a = .5, f = 1; for (let i = 0; i < 4; i++) { v += a * n(x * f, y * f); a *= .5; f *= 2; } return v; }
+
+function city(canvas, W, H, seed, opts = {}) {
+  const sc = 3;
+  canvas.width = W * sc; canvas.height = H * sc;
+  const c = canvas.getContext("2d");
+  c.scale(sc, sc);
+  const n = noise2(seed), n2 = noise2(seed + 9);
+  const coast = (x) => H * (opts.coast ?? .2) + Math.sin(x / 70 + seed) * 18 + fbm(n2, x / 90, 3) * 40;
+  const cx = W * (opts.cx ?? .45), cy = coast(W * (opts.cx ?? .45)) + 30;
+  // terrain
+  c.fillStyle = "#1E1814"; c.fillRect(0, 0, W, H);
+  const cell = opts.cell ?? 5;
+  for (let y = 0; y < H; y += cell) for (let x = 0; x < W; x += cell) {
+    if (y < coast(x)) { c.fillStyle = `rgba(52,70,78,${.5 + fbm(n2, x / 40, y / 40) * .3})`; c.fillRect(x, y, cell, cell); continue; }
+    const t = fbm(n, x / 60, y / 60);
+    c.fillStyle = `rgba(${62 + t * 34},${52 + t * 26},${42 + t * 16},${.5 + t * .4})`;
+    c.fillRect(x, y, cell, cell);
+    // urban growth: distance to core warped by noise, + corridors
+    const dx = (x - cx) / W, dy = (y - cy) / H;
+    let d = Math.hypot(dx * 1.05, dy * 1.35);
+    const corridor = Math.min(Math.abs(dy - dx * .9 - .02), Math.abs(dy + dx * .7 - .05)) * 2.5;
+    d = Math.min(d, d * .55 + corridor) - (fbm(n, x / 35, y / 35) - .5) * .22;
+    if (d < .44 && fbm(n2, x / 18, y / 18) > .33) {
+      const e = Math.min(3, Math.max(0, Math.floor((d - .04) / .1))) + 1;
+      c.fillStyle = RAMP[e]; c.globalAlpha = .9;
+      c.fillRect(x + .5, y + .5, cell - 1, cell - 1); c.globalAlpha = 1;
+    }
+  }
+  // coastline
+  c.beginPath(); for (let x = 0; x <= W; x += 4) c.lineTo(x, coast(x)); c.strokeStyle = "rgba(255,244,232,.35)"; c.lineWidth = 1.2; c.stroke();
+  // roads
+  c.strokeStyle = "rgba(255,244,232,.18)"; c.lineWidth = 1;
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI + .2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * W, cy + Math.sin(a) * H); c.stroke(); }
+}
+
+city(document.getElementById("map"), 690, 656, 21, { cell: 5 });
+
+/* real results */
+const CITIES = [["Ghardaïa", 105.3, 3.04, "Saharan"], ["Sétif", 53.6, 1.80, "High plateau"], ["Algiers", 10.2, 0.40, "Coastal"], ["Oran", 4.9, 0.20, "Coastal"]];
+document.getElementById("growth").innerHTML = CITIES.map(([c, g]) => `<div style="display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px"><span style="width:70px">${c}</span><span style="flex:1;height:8px;border-radius:5px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${g / 1.06}%;background:var(--accent)"></i></span><b class="mono" style="font-size:12px;width:56px;text-align:right">+${g}%</b></div>`).join("");
+(() => {
+  const s = svg(document.getElementById("bars"), 512, 290);
+  const t = (x, y, txt, o = {}) => { const n = S("text", { x, y, "font-size": 12, fill: "#AE9C8E", ...o }, s); n.textContent = txt; };
+  t(0, 14, "TOTAL BUILT-UP GROWTH, 2000–2024", { "letter-spacing": 1.5, "font-size": 10.5 });
+  CITIES.forEach(([c, g, agr, kind], i) => {
+    const y = 44 + i * 60, w = (g / 105.3) * 300;
+    t(0, y + 16, c, { fill: "#F2E9E1", "font-size": 15, "font-family": "Fraunces" });
+    t(0, y + 33, kind, { "font-size": 10.5 });
+    S("rect", { x: 120, y: y + 4, width: 300, height: 22, rx: 6, fill: "#271F1A" }, s);
+    S("rect", { x: 120, y: y + 4, width: Math.max(8, w), height: 22, rx: 6, fill: i < 2 ? "#D49A7A" : "#8C7B6E" }, s);
+    t(430, y + 20, `+${g}%`, { fill: "#F2E9E1", "font-size": 14, "font-weight": 600 });
+    t(430, y + 36, `${agr.toFixed(2)}% / yr`, { "font-size": 10.5 });
+  });
+  t(0, 286, "Expanding: Ghardaïa, Sétif  ·  Consolidating: Algiers, Oran", { "font-size": 11, fill: "#E8C99B" });
+})();
+
+/* background contour lines */
+(() => {
+  const s = document.getElementById("bgart");
+  for (let k = 0; k < 9; k++) {
+    let d = "";
+    for (let x = -20; x <= 820; x += 20) d += (x < 0 ? "M" : "L") + x + " " + (120 + k * 100 + Math.sin(x / 120 + k) * 30 + Math.cos(x / 53 + k * 2) * 12);
+    S("path", { d, fill: "none", stroke: "rgba(212,154,122,.05)", "stroke-width": 1.4 }, s);
+  }
+})();
+</script>
+</body></html>

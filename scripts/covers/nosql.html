@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#0F1519;--panel:#131B21;--bar:#172129;--chip:#1A252E;--line:#24323D;--fg:#E4EAEE;--muted:#8A9AA6;--accent:#9CB8CF;--red:#E3A3A0;--green:#A8C3A0;--amber:#E3C9A1;--grid:rgba(156,184,207,.045);--glow:rgba(156,184,207,.12);--glow2:rgba(227,163,160,.07)}
+.term{position:absolute;inset:0;padding:22px 26px;font-family:"Geist Mono",monospace;font-size:14.5px;line-height:1.75;color:var(--fg)}
+.term .p{color:var(--accent)}
+.term .d{color:var(--muted)}
+.term .ok{color:var(--green)}
+.term .bad{color:var(--red)}
+.term .w{color:var(--amber)}
+table{border-collapse:collapse;margin:10px 0 8px;width:100%;font-size:13.5px}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:400;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.sev{padding:2px 8px;border-radius:6px;font-size:11.5px}
+.code{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.code>div{padding:16px 18px;font-family:"Geist Mono";font-size:12.5px;line-height:1.7;border-right:1px solid var(--line)}
+.code .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.kw{color:#C6A8D6}.str{color:var(--amber)}.cm{color:var(--muted)}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+
+<div class="copy">
+  <div class="eyebrow">Security</div>
+  <h1 class="title">No SQL,<br/><em>but injection.</em></h1>
+  <p class="tagline">Leaving SQL behind doesn't leave injection behind.</p>
+  <p class="desc">A Python scanner that finds NoSQL injection, and a MongoDB testbed that serves every route twice: vulnerable and secured.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">~/NoSQL-Injection/cli — python scanner.py</div></div>
+  <div class="body"><div class="term">
+    <div><span class="p">$</span> python scanner.py --url http://localhost:3000 --content-type json --output report.json</div>
+    <div class="d">[1/6] target reachable · same-origin crawl</div>
+    <div class="d">[2/6] forms + JS endpoints discovered</div>
+    <div class="d">[3/6] baseline: status · size · timing per endpoint</div>
+    <div class="d">[4/6] injecting payloads: operator · logic · regex · time · auth-bypass</div>
+    <div class="d">[5/6] comparing against baseline</div>
+    <table>
+      <thead><tr><th>Severity</th><th>Endpoint</th><th>Payload</th><th>Confidence</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sev bad" style="background:rgba(227,163,160,.14)">CRITICAL</span></td><td>POST /api/vuln/login</td><td class="w">{"$ne": null}</td><td>confirmed</td></tr>
+        <tr><td><span class="sev bad" style="background:rgba(227,163,160,.1)">HIGH</span></td><td>POST /api/vuln/profile</td><td class="w">"role": "admin"</td><td>confirmed</td></tr>
+        <tr><td><span class="sev bad" style="background:rgba(227,163,160,.1)">HIGH</span></td><td>GET&nbsp; /api/vuln/profile</td><td class="w">email[$ne]=</td><td>tentative</td></tr>
+        <tr><td><span class="sev w" style="background:rgba(227,201,161,.12)">MEDIUM</span></td><td>POST /api/vuln/search</td><td class="w">{"$regex": ".*"}</td><td>speculative</td></tr>
+        <tr><td><span class="sev ok" style="background:rgba(168,195,160,.12)">NONE</span></td><td>* /api/secure/*</td><td class="d">all payloads</td><td class="ok">rejected</td></tr>
+      </tbody>
+    </table>
+    <div><span class="ok">[6/6]</span> report.json written · findings deduplicated</div>
+  </div></div>
+</div>
+
+<div class="win side">
+  <div class="bar"><i></i><i></i><i></i><div class="url">website/src/controllers/auth.js</div></div>
+  <div class="body"><div class="code">
+    <div><div class="t" style="color:var(--red)">vulnerable</div>
+      <span class="kw">const</span> user = <span class="kw">await</span> User.findOne({<br/>
+      &nbsp;&nbsp;username: req.body.username,<br/>
+      &nbsp;&nbsp;password: req.body.password,<br/>
+      });<br/>
+      <span class="cm">// {"$ne": null} logs in<br/>// as the first user</span>
+    </div>
+    <div><div class="t" style="color:var(--green)">secure</div>
+      <span class="kw">if</span> (<span class="kw">typeof</span> username !== <span class="str">"string"</span>)<br/>
+      &nbsp;&nbsp;<span class="kw">return</span> res.status(<span class="str">400</span>);<br/>
+      <span class="kw">const</span> user = <span class="kw">await</span> User.findOne(<br/>
+      &nbsp;&nbsp;{ username: { $eq: username } });<br/>
+      <span class="kw">await</span> bcrypt.compare(password, user.hash);
+    </div>
+  </div></div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"python"},{icon:"nodedotjs"},{icon:"express"},{icon:"mongodb"}]);
+</script>
+</body></html>

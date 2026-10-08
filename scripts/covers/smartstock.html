@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover f1=fig-1 f2=fig-2" />
+<link rel="stylesheet" href="base.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=block" />
+<style>
+:root{--bg:#F3EDF4;--panel:#FFFFFF;--bar:#F4EEF5;--chip:#F7F2F8;--line:#E6D8EA;--fg:#2A1A2B;--muted:#76627A;--accent:#8D5E80;--plum:#4C3046;--ok:#5E8A63;--grid:rgba(76,48,70,.05);--glow:rgba(141,94,128,.16);--glow2:rgba(214,188,220,.4)}
+.stack span{background:#fff}
+.side-nav{position:absolute;left:0;top:0;bottom:0;width:190px;background:#F7F1F8;border-right:1px solid var(--line);padding:18px 14px}
+.side-nav .brand{font-family:"Fraunces";font-weight:560;font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:22px}
+.side-nav .brand i{width:26px;height:26px;border-radius:8px;background:var(--plum)}
+.side-nav a{display:block;font-size:13.5px;color:var(--muted);padding:8px 10px;border-radius:9px;margin-bottom:2px}
+.side-nav a.on{background:#EBDDED;color:var(--fg);font-weight:600}
+.content{position:absolute;left:190px;right:0;top:0;bottom:0;padding:22px 26px}
+.h1{font-family:"Fraunces";font-weight:540;font-size:28px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:18px}
+.cardx{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.big{font-family:"Fraunces";font-size:30px;font-weight:540;margin-top:6px}
+.okc{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);background:#E8F0E5;border-radius:99px;padding:4px 10px;margin-right:6px}
+.dest{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F1E8F2;font-size:13.5px}
+.dest:last-child{border:0}
+.dest .ic{width:30px;height:30px;border-radius:9px;background:#F1E6F2;display:grid;place-items:center;font-size:15px}
+.dest .m{margin-left:auto;font-family:"Geist Mono";font-size:11.5px;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #F1E8F2}
+th{font-family:"Geist Mono";font-weight:400;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+td.mono{font-family:"Geist Mono";font-size:12px;color:var(--muted)}
+.btnx{display:inline-block;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:9px;background:var(--plum);color:#fff}
+.btnx.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.lbl{color:var(--muted)}
+/* invoice */
+.inv{position:absolute;left:18px;top:14px;width:300px;bottom:14px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 30px -18px rgba(60,20,60,.3);padding:16px;font-size:9.5px;color:#2A1A2B}
+.inv .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #2B241C;padding-bottom:8px}
+.inv .hd b{font-family:"Fraunces";font-size:15px}
+.inv .ar{font-family:"Cairo";direction:rtl;font-size:10px}
+.inv table{font-size:8.6px;margin-top:8px}
+.inv td,.inv th{padding:4px 3px}
+.inv .tot{margin-top:6px;text-align:right;font-weight:700;font-size:10px}
+.menu{position:absolute;right:20px;top:30px;width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 18px 30px -16px rgba(60,20,60,.3)}
+.menu div{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:13px}
+.menu div.on{background:#F1E6F2;font-weight:600}
+.menu i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:10px;font-family:"Geist Mono";color:#fff}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+
+<div class="copy">
+  <img src="assets/yantic-logo.png" alt="" style="width:160px;height:auto;border-radius:10px;margin-bottom:34px" />
+  <div class="eyebrow">ERP · desktop & web</div>
+  <h1 class="title">Smart<em>Stock.</em></h1>
+  <p class="tagline">Every document printable, every day backed up.</p>
+  <p class="desc">Yantic's commercial-management and point-of-sale platform. I built its export engine and its encrypted daily backups.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">SmartStock · Paramètres · Sauvegardes</div></div>
+  <div class="body">
+    <nav class="side-nav">
+      <div class="brand"><i></i>SmartStock</div>
+      <a>Tableau de bord</a><a>Ventes</a><a>Achats</a><a>Stock</a><a>Tiers</a><a>Rapports</a><a class="on">Sauvegardes</a><a>Paramètres</a>
+    </nav>
+    <div class="content">
+      <div class="h1">Sauvegardes automatiques</div>
+      <div class="sub">Chaque jour · chiffrées · copiées sur un second disque · alertes</div>
+      <div class="grid2">
+        <div class="cardx">
+          <div class="lbl" style="font-size:12px">Dernière sauvegarde</div>
+          <div class="big">Aujourd'hui, 02:00</div>
+          <div style="margin-top:10px"><span class="okc">● vérifiée</span><span class="okc">AES-256-GCM</span></div>
+        </div>
+        <div class="cardx">
+          <div class="lbl" style="font-size:12px;margin-bottom:4px">Destinations</div>
+          <div class="dest"><span class="ic">💾</span>Disque local<span class="m">OK</span></div>
+          <div class="dest"><span class="ic">🔌</span>Disque externe E:<span class="m">OK</span></div>
+        </div>
+      </div>
+      <div class="cardx" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Historique · rétention glissante</b><span class="btnx">Sauvegarder maintenant</span></div>
+        <table><thead><tr><th>Date</th><th>Type</th><th>Taille</th><th>État</th></tr></thead>
+          <tbody id="hist"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="bar"><i></i><i></i><i></i><div class="url">Facture FA-000214 · Exporter</div></div>
+  <div class="body">
+    <div class="inv">
+      <div class="hd"><div><b>SARL Exemple</b><br/>NIF · RC · NIS<br/>Alger</div><div class="ar">فاتورة<br/>رقم 000214</div></div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between"><span>Client : Superette El Amel</span><span>07/10/2026</span></div>
+      <table><thead><tr><th>Désignation</th><th>Qté</th><th>PU</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>Huile 5 L</td><td>12</td><td>1 150</td><td>13 800</td></tr>
+          <tr><td class="ar" style="text-align:left">سكر أبيض 1 كغ</td><td>40</td><td>95</td><td>3 800</td></tr>
+          <tr><td>Café moulu 250 g</td><td>24</td><td>320</td><td>7 680</td></tr>
+          <tr><td>Lait UHT 1 L</td><td>60</td><td>110</td><td>6 600</td></tr>
+        </tbody></table>
+      <div class="tot">Total TTC : 31 880 DA</div>
+      <div style="margin-top:6px;font-style:italic;color:#76627A">Arrêtée la présente facture à la somme de trente et un mille huit cent quatre-vingts dinars.</div>
+    </div>
+    <div class="menu">
+      <div class="on"><i style="background:#B5533C">PDF</i>Exporter en PDF</div>
+      <div><i style="background:#5E8A63">XLS</i>Exporter en Excel</div>
+      <div><i style="background:#4C3046">⎙</i>Imprimer</div>
+      <div style="color:var(--muted);font-size:11.5px;padding-top:4px">Un seul moteur : imprimer = exporter vers une imprimante</div>
+    </div>
+  </div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"typescript"},{icon:"nestjs"},{icon:"prisma"},{icon:"sqlite"},{icon:"tauri"}]);
+const rows = [["07/10/2026 02:00","Quotidienne","48,2 Mo"],["06/10/2026 02:00","Quotidienne","48,0 Mo"],["05/10/2026 02:00","Quotidienne","47,9 Mo"],["04/10/2026 02:00","Hebdomadaire","47,6 Mo"]];
+document.getElementById("hist").innerHTML = rows.map((r) => `<tr><td class="mono">${r[0]}</td><td>${r[1]}</td><td class="mono">${r[2]}</td><td><span class="okc" style="margin:0">● chiffrée</span></td></tr>`).join("");
+</script>
+</body></html>

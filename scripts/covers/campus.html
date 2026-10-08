@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8" />
+<meta name="views" content="cover=cover f1=fig-2" />
+<link rel="stylesheet" href="base.css" />
+<style>
+:root{--bg:#12121C;--panel:#161624;--bar:#1A1A2A;--chip:#1E1E30;--line:#2C2C44;--fg:#ECEAF6;--muted:#9C99BC;--accent:#A9A6D6;--accent2:#E2B8C8;--grid:rgba(169,166,214,.045);--glow:rgba(169,166,214,.14);--glow2:rgba(226,184,200,.07)}
+.hdr{position:absolute;left:24px;right:24px;top:20px;display:flex;align-items:center;justify-content:space-between}
+.hdr .h{font-size:24px}
+.iso{position:absolute;left:0;top:64px;width:650px;height:590px}
+.col{position:absolute;right:22px;top:76px;width:360px;display:flex;flex-direction:column;gap:14px}
+.col .card{padding:16px 18px}
+.big{font-family:"Fraunces";font-variation-settings:"SOFT" 100;font-weight:500;font-size:40px;letter-spacing:-.02em;line-height:1;margin-top:10px}
+.big span{color:var(--accent)}
+.ap{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13px}
+.ap .t{height:7px;border-radius:4px;background:var(--line);flex:1;overflow:hidden}
+.ap .t i{display:block;height:100%;background:var(--accent)}
+.ap .v{font-family:"Geist Mono";font-size:11.5px;color:var(--muted);width:56px;text-align:right}
+.steps{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px;flex-wrap:wrap}
+.steps b{font-weight:500;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#1A1A2A}
+.win.side{background:transparent;border:0;box-shadow:none;overflow:visible}
+.cover .side{left:845px;top:520px;width:360px;height:640px;zoom:.86;z-index:3}
+.phone{position:absolute;left:10px;top:0;width:320px;height:620px;border-radius:50px;background:#0b0b12;padding:11px;box-shadow:0 50px 90px -40px rgba(0,0,0,.6),0 0 0 1.5px #2C2C44 inset;transform:rotate(-3deg)}
+.scr{width:100%;height:100%;border-radius:40px;overflow:hidden;background:#f0f4f8 url(assets/collector-mobile.png) top center / 100% auto no-repeat}
+</style></head>
+<body>
+<div class="bg-grid"></div><div class="bg-glow"></div>
+<svg class="bg-art" id="bgart" viewBox="0 0 1800 1012"></svg>
+
+<div class="copy">
+  <div class="eyebrow">Indoor positioning</div>
+  <h1 class="title">Amphi<br/><em>Locator.</em></h1>
+  <p class="tagline">Noisy GPS in, the right room out.</p>
+  <p class="desc">Which of ENSIA's eight stacked amphitheatres is this phone in, or is it outside? An end-to-end model built on GPS, with noise handling and outside detection.</p>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div class="win main">
+  <div class="bar"><i></i><i></i><i></i><div class="url">amphi-locator / ensia</div></div>
+  <div class="body">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:12px"><span class="h">Where am I?</span><span class="pill on">GPS</span><span class="pill">noise handling</span><span class="pill">outside detection</span></div>
+      <div class="lbl"><span class="dot" style="margin-right:8px"></span>live sample</div>
+    </div>
+    <div class="iso" id="iso"></div>
+    <div class="col">
+      <div class="card">
+        <div class="lbl">Prediction</div>
+        <div class="big">Amphi <span>6</span></div>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted)">upper level · inside ✓</div>
+      </div>
+      <div class="card">
+        <div class="lbl">GPS samples · raw vs filtered</div>
+        <div id="gps" style="height:150px;margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Pipeline</div>
+        <div class="steps"><b>collect</b><span style="color:var(--muted)">→</span><b>filter noise</b><span style="color:var(--muted)">→</span><b>inside?</b><span style="color:var(--muted)">→</span><b style="border-color:var(--accent);color:var(--accent)">amphi / outside</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="win side">
+  <div class="phone"><div class="scr"></div></div>
+</div>
+
+<script src="base.js"></script>
+<script>
+stack(document.getElementById("stack"), [{icon:"python"},{icon:"scikitlearn"},{icon:"javascript"},{text:"GPS"}]);
+const A = "#A9A6D6", P = "#E2B8C8", F = "#ECEAF6", D = "#3A3A5C";
+
+(() => {
+  const s = svg(document.getElementById("gps"), 320, 150);
+  const r = rng(21);
+  S("rect", { x: 70, y: 18, width: 180, height: 114, rx: 14, fill: "rgba(169,166,214,.07)", stroke: "#3A3A5C", "stroke-dasharray": "4 4" }, s);
+  const t = S("text", { x: 78, y: 32, "font-size": 10, fill: "#9C99BC" }, s); t.textContent = "Amphi 6";
+  for (let i = 0; i < 46; i++) {
+    const g = () => (r() + r() + r() - 1.5) * 70;
+    const x = 168 + g(), y = 78 + g() * .7;
+    S("circle", { cx: x, cy: y, r: 2.6, fill: "#9C99BC", opacity: .55 }, s);
+  }
+  S("circle", { cx: 160, cy: 76, r: 26, fill: "rgba(226,184,200,.12)", stroke: "#E2B8C8", "stroke-dasharray": "3 3" }, s);
+  S("circle", { cx: 160, cy: 76, r: 6, fill: "#E2B8C8", stroke: "#fff", "stroke-width": 2 }, s);
+})();
+
+/* two levels, four amphitheatres each */
+(() => {
+  const s = svg(document.getElementById("iso"), 650, 590);
+  const defs = S("defs", {}, s);
+  const heat = S("radialGradient", { id: "heat" }, defs);
+  S("stop", { offset: 0, "stop-color": P, "stop-opacity": .6 }, heat);
+  S("stop", { offset: .5, "stop-color": A, "stop-opacity": .25 }, heat);
+  S("stop", { offset: 1, "stop-color": A, "stop-opacity": 0 }, heat);
+  const c = Math.cos(Math.PI / 6), sn = Math.sin(Math.PI / 6), k = 31;
+  const iso = (x, y, z) => [325 + (x - y) * c * k, 300 + (x + y) * sn * k - z];
+  const poly = (pts) => pts.map((p) => p.join(",")).join(" ");
+  const levels = [{ z: -60, n: "1–4", ids: [1, 2, 3, 4] }, { z: 130, n: "5–8", ids: [5, 6, 7, 8] }];
+  levels.forEach((lv) => {
+    const on = lv.n === "5–8";
+    const g = S("g", { opacity: on ? 1 : .55 }, s);
+    const cs = [iso(0, 0, lv.z), iso(10, 0, lv.z), iso(10, 8, lv.z), iso(0, 8, lv.z)];
+    S("polygon", { points: poly(cs), fill: on ? "rgba(169,166,214,.08)" : "rgba(169,166,214,.03)", stroke: on ? A : D, "stroke-width": on ? 1.6 : 1.1 }, g);
+    const e = cs.map(([x, y]) => [x, y + 6]);
+    S("polygon", { points: poly([cs[1], cs[2], e[2], e[1]]), fill: "#1E1E30" }, g);
+    S("polygon", { points: poly([cs[2], cs[3], e[3], e[2]]), fill: "#18182a" }, g);
+    [[2.6, 2.2], [7.4, 2.2], [2.6, 6.0], [7.4, 6.0]].forEach(([ax, ay], i) => {
+      for (let r = 0.6; r <= 1.8; r += 0.4) {
+        const pts = [];
+        for (let a = -0.95; a <= 0.95; a += 0.1) pts.push(iso(ax - Math.cos(a) * r, ay + Math.sin(a) * r, lv.z));
+        S("polyline", { points: poly(pts), fill: "none", stroke: on ? "#8E8BC4" : D, "stroke-width": 1.1 }, g);
+      }
+      const [lx, ly] = iso(ax + .2, ay + .2, lv.z);
+      const t = S("text", { x: lx, y: ly + 4, "text-anchor": "middle", "font-size": 11, fill: on ? F : "#6E6B94" }, g);
+      t.textContent = "A" + lv.ids[i];
+    });
+    const [tx, ty] = iso(0, 8, lv.z);
+    const t = S("text", { x: tx - 64, y: ty + 4, "font-size": 13, fill: on ? A : "#6E6B94" }, g);
+    t.textContent = "Amphis " + lv.n;
+  });
+  const [hx, hy] = iso(7.4, 2.2, 130);
+  S("ellipse", { cx: hx, cy: hy, rx: 120, ry: 66, fill: "url(#heat)" }, s);
+  S("line", { x1: hx, y1: hy, x2: hx, y2: hy - 110, stroke: P, "stroke-width": 1.4, "stroke-dasharray": "3 4" }, s);
+  S("circle", { cx: hx, cy: hy, r: 8, fill: P, stroke: "#fff", "stroke-width": 2.5 }, s);
+  const tag = S("g", { transform: `translate(${hx - 62} ${hy - 150})` }, s);
+  S("rect", { width: 124, height: 32, rx: 10, fill: "#1E1E30", stroke: P }, tag);
+  const tt = S("text", { x: 62, y: 21, "text-anchor": "middle", "font-size": 12.5, fill: F }, tag);
+  tt.textContent = "phone · Amphi 6";
+})();
+
+(() => {
+  const s = document.getElementById("bgart");
+  for (let r = 60; r < 700; r += 50) S("circle", { cx: 120, cy: 940, r, fill: "none", stroke: "rgba(169,166,214,.05)" }, s);
+})();
+</script>
+</body></html>
