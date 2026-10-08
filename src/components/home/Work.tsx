@@ -109,7 +109,7 @@ export default function Work() {
       <div className="stack">
         {PROJECTS.map((p, i) => (
           <article key={p.slug} className="pcard" style={{ "--i": i, "--pacc": p.accent } as CSSProperties}>
-            <TLink href={`/work/${p.slug}`} label={p.name} className="pcard__link" data-cursor="Open">
+            <TLink href={`/work/${p.slug}`} label={p.name} className="pcard__link">
               <div className="pcard__media">
                 <img src={p.cover} alt={`${p.name}: ${p.tagline}`} width={1800} height={1012} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
               </div>

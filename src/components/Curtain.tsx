@@ -18,7 +18,9 @@ export function TLink({ href, label, onClick, ...rest }: ComponentProps<typeof L
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         const url = new URL(href, window.location.href);
         e.preventDefault();
-        if (url.pathname === window.location.pathname) {
+        const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+        const strip = (p: string) => (p.startsWith(base) ? p.slice(base.length) : p).replace(/\/+$/, "") || "/";
+        if (strip(url.pathname) === strip(window.location.pathname) || href.startsWith("#")) {
           // same page: glide to the anchor instead of reloading the route
           const el = url.hash ? document.querySelector<HTMLElement>(url.hash) : null;
           if (window.__lenis) window.__lenis.scrollTo(el ?? 0, { offset: -80, force: true, duration: 1.4 });

@@ -49,8 +49,8 @@ export function CopyEmail({ email }: { email: string }) {
     <button
       type="button"
       className="copy-email"
-      data-cursor={copied ? "Copied" : "Copy"}
-      data-magnetic="0.12"
+     
+     
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(email);

@@ -23,7 +23,7 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="theme-btn" onClick={flip} aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} data-magnetic="0.3">
+    <button type="button" className="theme-btn" onClick={flip} aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}>
       {theme === "light" ? (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />

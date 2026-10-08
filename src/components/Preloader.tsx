@@ -82,7 +82,6 @@ export default function Preloader() {
         <div className="pre__bar">
           <i style={{ transform: `scaleX(${pct / 100})` }} />
         </div>
-        <span className="pre__meta">settling the points · {String(pct).padStart(3, "0")}</span>
       </div>
     </div>
   );

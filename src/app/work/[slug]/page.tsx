@@ -38,7 +38,7 @@ export default async function CasePage({ params }: Props) {
   return (
     <>
       <main id="top" className="case" data-accent={p.accent} style={{ "--pacc": p.accent } as CSSProperties}>
-        <TLink href="/#work" label="Work" className="back-link" data-magnetic="0.3">
+        <TLink href="/#work" label="Work" className="back-link">
           <Icon name="left" /> All work
         </TLink>
 
@@ -137,7 +137,7 @@ export default async function CasePage({ params }: Props) {
         </section>
 
         <nav className="next-case" aria-label="Next case" style={{ "--pacc": next.accent } as CSSProperties}>
-          <TLink href={`/work/${next.slug}`} label={next.name} className="next-case__link" data-cursor="Next">
+          <TLink href={`/work/${next.slug}`} label={next.name} className="next-case__link">
             <span className="eyebrow">Next case</span>
             <span className="next-case__name">
               {next.name} <Icon name="right" />

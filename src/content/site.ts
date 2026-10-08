@@ -1,6 +1,10 @@
 /* Single source of truth for the site (and the CV).
    Any string starting with "TODO:" renders as a visible placeholder until it is filled in. */
 
+/** Where the site is served from: "" locally, "/my-portfolio" on GitHub Pages.
+    Raw file paths (images, the CV) need it; links go through Next, which adds it. */
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const PERSON = {
   name: "Abderrahmane Hababela",
   first: "Abderrahmane",
@@ -15,9 +19,9 @@ export const PERSON = {
   phone: "+213 540 213 491",
   github: "https://github.com/AbderahmaneH",
   linkedin: "https://linkedin.com/in/abderahmane-hababela",
-  cv: "/Abderrahmane-Hababela-CV.pdf",
-  site: "TODO: portfolio URL (after deploying)",
-  portrait: "/img/portrait.webp",
+  cv: `${BASE}/Abderrahmane-Hababela-CV.pdf`,
+  site: "https://abderahmaneh.github.io/my-portfolio/",
+  portrait: `${BASE}/img/portrait.webp`,
 };
 
 export type Experience = {
@@ -90,7 +94,7 @@ export type Project = {
   cv: string[];
 };
 
-const w = (slug: string, f: string) => `/work/${slug}/${f}`;
+const w = (slug: string, f: string) => `${BASE}/work/${slug}/${f}`;
 
 export const PROJECTS: Project[] = [
   {

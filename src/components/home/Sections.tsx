@@ -1,8 +1,6 @@
 import Icon from "../Icon";
 import { TLink } from "../Curtain";
-import BigName from "../BigName";
-import SkillSphere from "./SkillSphere";
-import { Chars, Clock, CopyEmail, Fill } from "../ui";
+import { Chars, Fill } from "../ui";
 import { COURSEWORK, EXPERIENCE, LANGUAGES, PERSON, SKILLS } from "@/content/site";
 
 export function Experience() {
@@ -84,10 +82,6 @@ export function About() {
       <div className="about__grid">
         <figure className="portrait" data-m="clip">
           <img src={PERSON.portrait} alt={`Portrait of ${PERSON.name}`} width={868} height={1085} loading="lazy" />
-          <figcaption>
-            <span>{PERSON.name}</span>
-            <span>Algiers</span>
-          </figcaption>
         </figure>
 
         <div className="about__text">
@@ -110,41 +104,35 @@ export function About() {
           </div>
 
           <div className="modelcard" data-m="rise">
-            <div className="modelcard__bar">
-              <span>model_card.md</span>
-              <span className="modelcard__status">
-                <span className="breath" aria-hidden="true" /> open to internships
-              </span>
-            </div>
             <dl>
               <div>
-                <dt>model</dt>
-                <dd className="mono">abderrahmane-hababela</dd>
+                <dt>Studying</dt>
+                <dd>State Engineer in Artificial Intelligence, ENSIA, 2023 – 2028</dd>
               </div>
               <div>
-                <dt>training</dt>
-                <dd>State Engineer in Artificial Intelligence · ENSIA · 2023 → 2028</dd>
+                <dt>Working</dt>
+                <dd>Software developer at Yantic, since July 2026</dd>
               </div>
               <div>
-                <dt>fine-tuning</dt>
-                <dd>Software developer at Yantic · since July 2026</dd>
+                <dt>Based in</dt>
+                <dd>Algiers, Algeria</dd>
               </div>
               <div>
-                <dt>base</dt>
+                <dt>Baccalaureate</dt>
                 <dd>
-                  Baccalaureate in Mathematics, <em>Très Bien</em> · Lycée Mohamed Abdou, Miliana · 2023
+                  Mathematics, with distinction (Très Bien), Lycée Mohamed Abdou, Miliana, 2023
                 </dd>
               </div>
               <div>
-                <dt>training data</dt>
-                <dd>{COURSEWORK.join(" · ")}</dd>
+                <dt>Coursework</dt>
+                <dd>{COURSEWORK.join(", ")}</dd>
               </div>
               <div>
-                <dt>languages</dt>
-                <dd>{LANGUAGES.map((l) => `${l.name} (${l.level.toLowerCase()})`).join(" · ")}</dd>
+                <dt>Languages</dt>
+                <dd>{LANGUAGES.map((l) => `${l.name} (${l.level.toLowerCase()})`).join(", ")}</dd>
               </div>
               <div>
-                <dt>intended use</dt>
+                <dt>Open to</dt>
                 <dd>Internships, research collaborations, ML and product engineering</dd>
               </div>
             </dl>
@@ -152,26 +140,13 @@ export function About() {
         </div>
       </div>
 
-      <div className="toolbox">
-        <div className="toolbox__sphere">
-          <SkillSphere items={SKILLS.flatMap((g, gi) => g.items.map((label) => ({ label, group: gi })))} />
-          <p className="toolbox__hint mono">drag to spin</p>
-        </div>
       <div className="skills">
-        {SKILLS.map((g, i) => (
+        {SKILLS.map((g) => (
           <div key={g.group} className="skills__group" data-m="stagger">
-            <h3>
-              <span>{String(i + 1).padStart(2, "0")}</span>
-              {g.group}
-            </h3>
-            <ul>
-              {g.items.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
+            <h3>{g.group}</h3>
+            <p>{g.items.join(", ")}</p>
           </div>
         ))}
-      </div>
       </div>
     </section>
   );
@@ -190,38 +165,32 @@ export function Contact() {
         Open to internships, research collaborations and freelance work. The fastest way to reach me is email.
       </p>
       <div data-m="rise">
-        <CopyEmail email={PERSON.email} />
+        <a className="contact__email" href={`mailto:${PERSON.email}`}>
+          {PERSON.email}
+        </a>
       </div>
       <ul className="contact__links" data-m="stagger">
         <li>
-          <a href={`mailto:${PERSON.email}`} className="pill-link" data-magnetic="0.2">
-            <Icon name="mail" /> Email
-          </a>
-        </li>
-        <li>
-          <a href={PERSON.linkedin} target="_blank" rel="noreferrer" className="pill-link" data-magnetic="0.2">
+          <a href={PERSON.linkedin} target="_blank" rel="noreferrer" className="pill-link">
             LinkedIn <Icon name="out" />
           </a>
         </li>
         <li>
-          <a href={PERSON.github} target="_blank" rel="noreferrer" className="pill-link" data-magnetic="0.2">
+          <a href={PERSON.github} target="_blank" rel="noreferrer" className="pill-link">
             GitHub <Icon name="out" />
           </a>
         </li>
         <li>
-          <a href={`tel:${PERSON.phone.replace(/\s/g, "")}`} className="pill-link" data-magnetic="0.2">
+          <a href={`tel:${PERSON.phone.replace(/\s/g, "")}`} className="pill-link">
             {PERSON.phone}
           </a>
         </li>
         <li>
-          <a href={PERSON.cv} download className="pill-link pill-link--solid" data-magnetic="0.2">
+          <a href={PERSON.cv} download className="pill-link pill-link--solid">
             Download CV <Icon name="down" />
           </a>
         </li>
       </ul>
-      <p className="contact__meta mono">
-        <span className="breath" aria-hidden="true" /> Algiers, <Clock /> (GMT+1)
-      </p>
     </section>
   );
 }
@@ -229,14 +198,13 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="site-footer">
-      <BigName />
       <p>
         Designed and built by {PERSON.name}, Algiers, {new Date().getFullYear()}.
       </p>
       <p lang="ar" dir="rtl" className="site-footer__ar">
         {PERSON.fullAr}
       </p>
-      <a href="#top" className="arrow-link" data-magnetic="0.3">
+      <a href="#top" className="arrow-link">
         Back to top <Icon name="up" />
       </a>
     </footer>

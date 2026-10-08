@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Reem_Kufi } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
-import Cursor from "@/components/Cursor";
 import Curtain from "@/components/Curtain";
 import Header from "@/components/Header";
 import Aurora from "@/components/Aurora";
-import ScrollRail from "@/components/ScrollRail";
 import Preloader from "@/components/Preloader";
 import LatentField from "@/components/field/LatentField";
-import { PERSON } from "@/content/site";
+import { BASE, PERSON } from "@/content/site";
 import "./globals.css";
 
 /* Fraunces (soft axis up) for the voice, Geist to read, Geist Mono for labels,
@@ -22,7 +20,7 @@ const description =
   "Abderrahmane Hababela is an AI engineering student at ENSIA in Algiers and a developer at Yantic, building machine-learning systems and the production software around them.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://abderrahmane-hababela.vercel.app"),
+  metadataBase: new URL("https://abderahmaneh.github.io"),
   title: `${PERSON.name}, AI engineering student & developer`,
   description,
   authors: [{ name: PERSON.name }],
@@ -30,7 +28,8 @@ export const metadata: Metadata = {
     title: PERSON.name,
     description,
     type: "website",
-    images: [{ url: "/work/yantic-pro/cover.webp", width: 1800, height: 1012 }],
+    url: PERSON.site,
+    images: [{ url: `${BASE}/work/federated/cover.webp`, width: 1800, height: 1012 }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -60,11 +59,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <LatentField arabicFamily={arabic.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} />
         <SmoothScroll />
         <Header />
-        <ScrollRail />
         {children}
         <div className="grain" aria-hidden="true" />
         <Curtain />
-        <Cursor />
         <Preloader />
       </body>
     </html>

@@ -42,7 +42,7 @@ export default function Header() {
   return (
     <>
       <header className="site-header" data-scrolled={scrolled || undefined}>
-        <TLink href="/" className="mark" aria-label={`${PERSON.name}, home`} label={PERSON.first} data-magnetic="0.25">
+        <TLink href="/" className="mark" aria-label={`${PERSON.name}, home`} label={PERSON.first}>
           <span className="mark__glyph" lang="ar">
             ع
           </span>
@@ -56,7 +56,7 @@ export default function Header() {
               {l.label}
             </TLink>
           ))}
-          <a className="site-nav__cv" href={PERSON.cv} download data-magnetic="0.2">
+          <a className="site-nav__cv" href={PERSON.cv} download>
             CV <Icon name="down" />
           </a>
         </nav>

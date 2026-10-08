@@ -411,7 +411,7 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       const over = overName(e.clientX, e.clientY);
       if (over !== hoverName) {
         hoverName = over;
-        window.dispatchEvent(new CustomEvent("cursor:label", { detail: over ? "Flip" : null }));
+        document.documentElement.style.cursor = over ? "pointer" : "";
       }
     };
     window.addEventListener("pointermove", onHoverName, { passive: true });
@@ -419,7 +419,7 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
     const onScrollName = () => {
       if (hoverName && (window.scrollY > H * 0.2 || pathRef.current !== "/")) {
         hoverName = false;
-        window.dispatchEvent(new CustomEvent("cursor:label", { detail: null }));
+        document.documentElement.style.cursor = "";
       }
     };
     window.addEventListener("scroll", onScrollName, { passive: true });
