@@ -35,10 +35,6 @@ export default function Hero() {
 
   return (
     <section ref={root} className="hero" data-shape="0" aria-labelledby="hero-title">
-      <p className="hero__hint" data-intro>
-        That&rsquo;s <b lang="ar">{PERSON.fullAr}</b>, my name, drawn in points. Tap it to see my family name.
-      </p>
-
       <div className="hero__copy">
         <h1 id="hero-title" className="hero__title" aria-label={PERSON.name}>
           <Chars text={PERSON.first} className="line" />

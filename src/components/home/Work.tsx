@@ -29,7 +29,7 @@ export default function Work() {
         scrollTrigger: { trigger: card, start, once: true },
       });
 
-    mm.add("(min-width: 960px) and (min-height: 700px)", () => {
+    mm.add("(min-height: 600px)", () => {
       const cards = gsap.utils.toArray<HTMLElement>(".pcard", root.current);
       cards.forEach((card, i) => {
         const link = card.querySelector<HTMLElement>(".pcard__link")!;
@@ -38,7 +38,7 @@ export default function Work() {
         // arriving: the card swings up out of depth and settles flat
         gsap.fromTo(
           card,
-          { rotateX: 24, y: 140, scale: 0.86, opacity: 0.25, transformOrigin: "50% 100%" },
+          { rotateX: 24, y: 140, scale: 0.86, opacity: 0.7, transformOrigin: "50% 100%" },
           { rotateX: 0, y: 0, scale: 1, opacity: 1, ease: "power2.out", scrollTrigger: { trigger: card, start: "top bottom", end: "top 35%", scrub: 0.8 } },
         );
         // the cover pulls focus as it lands, then keeps drifting
@@ -60,7 +60,7 @@ export default function Work() {
       });
     });
 
-    mm.add("(max-width: 959px), (max-height: 699px)", () => {
+    mm.add("(max-height: 599px)", () => {
       gsap.utils.toArray<HTMLElement>(".pcard", root.current).forEach((card) => {
         gsap.fromTo(
           card,

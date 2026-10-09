@@ -1014,14 +1014,22 @@ html.cursor-out .cursor-ring {
     padding: 40px 38px;
   }
 }
-/* the sticky stack only where there's room for it */
-@media (min-width: 960px) and (min-height: 700px) {
+/* the sticky stack wherever there's room for it, phones included */
+@media (min-height: 600px) {
   .stack {
     gap: 7vh;
   }
   .pcard {
     position: sticky;
     top: calc(96px + var(--i) * 14px);
+  }
+}
+@media (max-width: 959px) and (min-height: 600px) {
+  .stack {
+    gap: 5vh;
+  }
+  .pcard {
+    top: calc(76px + var(--i) * 8px);
   }
 }
 
@@ -2407,6 +2415,77 @@ a.more__row:hover .more__name {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ---------- taps: no blue flash, no accidental text selection ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.pcard__link,
+.next-case__link,
+.place,
+.btn,
+.pill-link,
+.site-nav a,
+.menu nav a,
+.mark,
+.back-link {
+  -webkit-user-select: none;
+  user-select: none;
+}
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---------- landscape phones: short screens get a stacked, flowing hero ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero {
+    min-height: auto;
+    padding-top: 92px;
+    padding-bottom: 56px;
+  }
+  .hero__copy {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    max-width: 54%;
+  }
+  .hero__title {
+    font-size: clamp(2rem, 11vh, 3.4rem);
+    margin-top: 0;
+  }
+  .hero__lede {
+    font-size: 0.92rem;
+    margin-top: 16px;
+  }
+  .hero__cta {
+    margin-top: 20px;
+  }
+  .hero__cta .btn {
+    flex: 0 0 auto;
+    height: 44px;
+  }
+  .menu {
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding-top: 80px;
+  }
+  .menu nav a {
+    font-size: 1.8rem;
+  }
+  .contact {
+    min-height: auto;
+  }
+  .contact__title {
+    font-size: clamp(2.4rem, 14vh, 4rem);
+  }
 }
 
 /* ---------- reduced motion ---------- */
