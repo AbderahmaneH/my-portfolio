@@ -14,6 +14,11 @@ const host = (u) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const todo = (s) => String(s).startsWith("TODO:");
 
 // on the CV, Yantic's products live under the Yantic role
+// on the CV Yantic stays short: two lines, not the centre of the page
+const YANTIC_CV = [
+  "Co-develop Yantic Pro, the company's offline-first Flutter app for security installers (Supabase, PostgreSQL row-level security, Edge Functions, push notifications).",
+  "On SmartStock, the company's ERP: built the print/export engine (PDF and Excel, Arabic included) and encrypted daily backups.",
+];
 const projects = PROJECTS.filter((p) => !["yantic-pro", "smartstock"].includes(p.slug));
 
 const icon = {
@@ -131,15 +136,14 @@ main { padding: 13mm 11mm 10mm 10mm; }
   <main>
     <h1 class="name">${esc(PERSON.first)} <em>${esc(PERSON.last)}</em></h1>
     <p class="ar" dir="rtl" style="text-align:left">${esc(PERSON.fullAr)}</p>
-    <p class="role">AI Engineering Student, ENSIA · Software Developer, Yantic</p>
-    <p class="lede">Artificial-intelligence engineering student who ships. At <em>Yantic</em> I co-build an offline-first Flutter app that security installers use every day, and parts of the company's ERP. At school: federated learning, remote sensing, indoor positioning and web security, with a bias for systems that <em>respect privacy</em> and hold up on messy, real-world data.</p>
+    <p class="role">AI Engineering Student · ENSIA, Higher School of Artificial Intelligence</p>
+    <p class="lede">Artificial-intelligence engineering student at ENSIA. My work spans <em>federated learning</em>, remote sensing, indoor positioning and web security, with a bias for systems that <em>respect privacy</em> and hold up on messy, real-world data, and for shipping them as software people can use.</p>
     <section>
-      ${h2("Experience")}
-      ${EXPERIENCE.map((e) => `<div class="job">
-        <div class="job__top"><div class="job__org">${esc(e.org)} <em>· ${v(e.role)}</em></div><div class="job__when">${v(e.period)} · ${v(e.place)}</div></div>
-        <div class="job__note">${esc(e.orgNote)} · ${v(e.kind)}</div>
-        <ul>${e.points.map((p) => `<li>${v(p)}</li>`).join("")}</ul>
-        <div class="tags">${e.tags.map((t) => `<span>${v(t)}</span>`).join("")}</div>
+      ${h2("Projects")}
+      ${projects.map((p) => `<div class="job">
+        <div class="job__top"><div class="job__org">${esc(p.name)} <em>· ${esc(p.role)}</em></div><div class="job__when">${esc(p.year)}</div></div>
+        <div class="job__note">${esc(p.team)} · ${esc(p.stack.slice(0, 4).join(", "))}${p.links[0] ? ` · <a href="${p.links[0].href}" style="color:var(--acc)">${esc(p.links[0].label)} ↗</a>` : ""}</div>
+        <ul>${p.cv.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
       </div>`).join("")}
     </section>
   </main>
@@ -147,15 +151,12 @@ main { padding: 13mm 11mm 10mm 10mm; }
 
 <div class="wide">
   <section>
-    ${h2("Selected projects")}
-    <div class="projects">
-      ${projects.map((p) => `<div class="pj">
-        <div class="pj__top"><span class="pj__name">${esc(p.name)}</span><span class="pj__year">${esc(p.year)}</span></div>
-        <div class="pj__meta">${esc(p.role)} · ${esc(p.team)}</div>
-        <p>${p.cv.map(esc).join(" ")}</p>
-        <div class="pj__foot"><span>${esc(p.stack.slice(0, 4).join(" · "))}</span>${p.links[0] ? `<a href="${p.links[0].href}">${esc(p.links[0].label)} ↗</a>` : ""}</div>
-      </div>`).join("")}
-    </div>
+    ${h2("Experience")}
+    ${[...EXPERIENCE].reverse().map((e) => `<div class="job">
+      <div class="job__top"><div class="job__org">${esc(e.org)} <em>· ${v(e.role)}</em></div><div class="job__when">${v(e.period)} · ${v(e.place)}</div></div>
+      <div class="job__note">${esc(e.orgNote)} · ${v(e.kind)}</div>
+      <ul>${(e.org === "Yantic" ? YANTIC_CV : e.points).map((p) => `<li>${v(p)}</li>`).join("")}</ul>
+    </div>`).join("")}
   </section>
   <section class="more">
     ${h2("Also built")}
