@@ -1,6 +1,7 @@
 import Icon from "../Icon";
 import { TLink } from "../Curtain";
-import { Chars, Fill } from "../ui";
+import { Chars, Fill, Words } from "../ui";
+import SkyWriter from "./SkyWriter";
 import { COURSEWORK, EXPERIENCE, LANGUAGES, PERSON, SKILLS } from "@/content/site";
 
 export function Experience() {
@@ -85,8 +86,12 @@ export function About() {
         </figure>
 
         <div className="about__text">
-          <p className="about__lead" data-m="rise">
-            I study Artificial Intelligence at ENSIA in Algiers, on the five-year State Engineer track, and I write <em>production code</em> at Yantic.
+          <p className="about__lead" data-m="read">
+            <Words text="I study Artificial Intelligence at ENSIA in Algiers, on the five-year State Engineer track, and I write" />{" "}
+            <em>
+              <Words text="production code" />
+            </em>{" "}
+            <Words text="at Yantic." />
           </p>
           <div className="about__body" data-m="rise">
             <p>
@@ -186,11 +191,12 @@ export function Contact() {
           </a>
         </li>
         <li>
-          <a href={PERSON.cv} download className="pill-link pill-link--solid">
+          <a href={PERSON.cv} download className="pill-link pill-link--solid" data-magnet>
             Download CV <Icon name="down" />
           </a>
         </li>
       </ul>
+      <SkyWriter />
     </section>
   );
 }

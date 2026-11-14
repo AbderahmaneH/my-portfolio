@@ -5,6 +5,7 @@ import { TLink } from "@/components/Curtain";
 import Icon from "@/components/Icon";
 import Motion from "@/components/Motion";
 import Pipeline from "@/components/case/Pipeline";
+import { CaseDemo } from "@/components/lab/Lab";
 import { Footer } from "@/components/home/Sections";
 import { Chars, Fill } from "@/components/ui";
 import { PERSON, PROJECTS, getProject, isTodo } from "@/content/site";
@@ -121,6 +122,8 @@ export default async function CasePage({ params }: Props) {
           </h2>
           <Pipeline steps={p.steps} />
         </section>
+
+        <CaseDemo slug={p.slug} />
 
         <section className="figs" aria-label={`${p.name} figures`}>
           {p.figures.map((f, i) => (

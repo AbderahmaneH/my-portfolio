@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TLink } from "../Curtain";
 import Icon from "../Icon";
 import { Chars } from "../ui";
 import { PERSON } from "@/content/site";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -17,6 +20,8 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       gsap.set(".hero__title .char", { yPercent: 110, opacity: 0, filter: "blur(10px)" });
       gsap.set(".hero [data-intro]", { y: 20, opacity: 0 });
+      // leaving: the copy lifts and thins out as the field takes over
+      gsap.to(".hero__copy", { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: { trigger: el, start: "8% top", end: "62% top", scrub: 0.4 } });
     }, el);
     const play = () =>
       ctx.add(() => {
@@ -44,10 +49,10 @@ export default function Hero() {
           AI engineering student at ENSIA and developer at Yantic. I build <b>machine-learning systems</b> and the <b>production software</b> around them: apps that work offline, data that stays private, models that read cities from orbit.
         </p>
         <div className="hero__cta" data-intro>
-          <TLink href="#work" className="btn btn--solid">
+          <TLink href="#work" className="btn btn--solid" data-magnet>
             See the work <Icon name="right" />
           </TLink>
-          <a href={PERSON.cv} download className="btn">
+          <a href={PERSON.cv} download className="btn" data-magnet>
             Download CV <Icon name="down" />
           </a>
         </div>

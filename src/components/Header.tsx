@@ -9,6 +9,7 @@ import { PERSON } from "@/content/site";
 
 const LINKS = [
   { id: "work", label: "Work" },
+  { id: "lab", label: "Lab" },
   { id: "experience", label: "Experience" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },

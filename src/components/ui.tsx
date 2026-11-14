@@ -30,6 +30,20 @@ export function Chars({ text, className }: { text: string; className?: string })
   );
 }
 
+/** Splits a sentence into words so the scroll can light them one by one. */
+export function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(" ").map((w, i, arr) => (
+        <span key={i}>
+          <span className="w">{w}</span>
+          {i < arr.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 /** Algiers local time, ticking. */
 export function Clock() {
   const [t, setT] = useState("");

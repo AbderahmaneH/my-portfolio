@@ -16,8 +16,9 @@ export function mulberry(seed: number): Rand {
 
 const gauss = (r: Rand) => (r() + r() + r() + r() - 2) / 2;
 
-/** The Arabic name, sampled from rasterised glyphs. x spans [-1, 1]; returns the height too. */
-export function nameShape(N: number, text: string, family: string, r: Rand) {
+/** A word (the Arabic name, or whatever a visitor types), sampled from rasterised glyphs.
+    x spans [-1, 1]; returns the height too. */
+export function nameShape(N: number, text: string, family: string, r: Rand, style = "700") {
   const cw = 1800;
   const ch = 640;
   const c = document.createElement("canvas");
@@ -27,8 +28,11 @@ export function nameShape(N: number, text: string, family: string, r: Rand) {
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.direction = "rtl";
-  ctx.font = `700 360px ${family}`;
+  ctx.direction = /[֐-ࣿ]/.test(text) ? "rtl" : "ltr";
+  ctx.font = `${style} 360px ${family}`;
+  // long text shrinks to stay inside the canvas
+  const tw = ctx.measureText(text).width;
+  if (tw > cw * 0.92) ctx.font = `${style} ${Math.floor((360 * cw * 0.92) / tw)}px ${family}`;
   ctx.fillText(text, cw / 2, ch / 2);
   const data = ctx.getImageData(0, 0, cw, ch).data;
   const px: number[] = [];

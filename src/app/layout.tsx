@@ -56,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="atmos" aria-hidden="true" />
         <Aurora className="aurora--page" />
-        <LatentField arabicFamily={arabic.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} />
+        <LatentField arabicFamily={arabic.style.fontFamily} latinFamily={display.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} />
         <SmoothScroll />
         <Header />
         {children}

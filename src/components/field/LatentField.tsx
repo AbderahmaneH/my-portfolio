@@ -14,11 +14,15 @@ const vertex = /* glsl */ `
   attribute vec3 aP3;
   attribute vec3 aP4;
   attribute vec3 aP5;
+  attribute vec3 aP6;
   attribute float aRand;
   attribute float aSize;
   uniform float uTime;
   uniform float uMorph;
   uniform float uNameMix;
+  uniform float uCustom;
+  uniform float uS6;
+  uniform vec3 uO6;
   uniform float uPR;
   uniform float uSize;
   uniform float uAlpha;
@@ -79,8 +83,14 @@ const vertex = /* glsl */ `
 
     vec3 pos = p0 * hat(m, 0.0) + p1 * hat(m, 1.0) + p2 * hat(m, 2.0) + p3 * hat(m, 3.0) + p4 * hat(m, 4.0);
 
+    // a visitor's word: the points leave whatever they were drawing and write it
+    float cm = smoothstep(0.0, 1.0, clamp(uCustom * 1.6 - aRand * 0.6, 0.0, 1.0));
+    vec3 p6 = aP6 * uS6 + uO6;
+    p6.z += sin(cm * 3.14159) * (aRand - 0.5) * 2.2;
+    pos = mix(pos, p6, cm);
+
     // breathing drift, calm on the name, looser elsewhere
-    float drift = mix(0.006, 0.03, clamp(uMorph, 0.0, 1.0));
+    float drift = mix(0.006, 0.03, clamp(uMorph, 0.0, 1.0)) * (1.0 - 0.8 * cm);
     pos += vec3(sin(uTime * 0.35 + aRand * 40.0), cos(uTime * 0.3 + aRand * 23.0), sin(uTime * 0.25 + aRand * 11.0)) * drift;
 
     // the cursor parts the points
@@ -164,7 +174,7 @@ const starVertex = /* glsl */ `
 const FOV = 35;
 const CAM_Z = 10;
 
-export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFamily: string; nameAr: string; lastAr: string }) {
+export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr }: { arabicFamily: string; latinFamily: string; nameAr: string; lastAr: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const pathRef = useRef(pathname);
@@ -215,6 +225,7 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
     geo.setAttribute("aP3", new THREE.BufferAttribute(globeShape(N, r), 3));
     geo.setAttribute("aP4", new THREE.BufferAttribute(networkShape(N, r), 3));
     geo.setAttribute("aP5", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    geo.setAttribute("aP6", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     geo.setAttribute("aRand", new THREE.BufferAttribute(rand, 1));
     geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 50);
@@ -223,6 +234,9 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       uTime: { value: 0 },
       uMorph: { value: 0 },
       uNameMix: { value: 0 },
+      uCustom: { value: 0 },
+      uS6: { value: 1 },
+      uO6: { value: new THREE.Vector3() },
       uPR: { value: PR },
       uSize: { value: small ? 2.3 : 2.0 },
       uAlpha: { value: 0 },
@@ -332,8 +346,28 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       geo.getAttribute("aP5").needsUpdate = true;
       built = true;
       layout();
+      window.__fieldReady = true;
       window.dispatchEvent(new Event("latent:ready"));
     };
+
+    // --- a word written by the visitor (the contact section asks for their name) ---
+    let customH = 0.4;
+    let customText = "";
+    let customShown = "";
+    const writeCustom = (text: string) => {
+      const arabicFirst = /[֐-ࣿ]/.test(text);
+      const fam = arabicFirst ? `${arabicFamily}, ${latinFamily}, "Segoe UI", sans-serif` : `${latinFamily}, ${arabicFamily}, "Segoe UI", sans-serif`;
+      const shape = nameShape(N, text, fam, mulberry(23), arabicFirst ? "700" : "italic 500");
+      customH = Math.max(0.12, shape.height);
+      (geo.getAttribute("aP6") as THREE.BufferAttribute).copyArray(shape.points);
+      geo.getAttribute("aP6").needsUpdate = true;
+      customShown = text;
+      layout();
+    };
+    const onWrite = (e: Event) => {
+      customText = ((e as CustomEvent<{ text: string }>).detail?.text ?? "").slice(0, 24);
+    };
+    window.addEventListener("field:write", onWrite);
 
     // --- layout: where each shape lives for this viewport -------------------
     let W = 1, H = 1, hw = 1, hh = 1;
@@ -361,6 +395,8 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       uniforms.uO3.value.set(wide ? hw * 0.52 : 0, wide ? -hh * 0.05 : hh * 0.3, -0.5);
       uniforms.uO4.value.set(0, wide ? 0 : hh * 0.12, -0.5);
       uniforms.uMouseR.value = m * (coarse ? 0.32 : 0.26);
+      uniforms.uS6.value = Math.min(hw * (wide ? 0.62 : 0.86), (hh * 0.3) / customH);
+      uniforms.uO6.value.set(0, hh * (wide ? 0.36 : 0.4), 0);
     };
     layout();
     window.addEventListener("resize", layout);
@@ -485,7 +521,19 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
         camera.position.y += (ty - camera.position.y) * Math.min(1, dt * 1.6);
         camera.lookAt(0, 0, 0);
       }
-      const a = (1 - away * (light ? 0.68 : 0.62)) * intro * (light ? 0.78 : 1);
+      // the visitor's word: dissolve the old one before the new one forms
+      const uc = uniforms.uCustom;
+      const want = home && built ? customText : "";
+      let goal = want ? 1 : 0;
+      if (want !== customShown) {
+        if (uc.value < 0.3 || !customShown) {
+          if (want) writeCustom(want);
+          else customShown = "";
+        } else goal = want ? 0.2 : 0;
+      }
+      uc.value += (goal - uc.value) * (reduced ? 1 : Math.min(1, dt * 3.4));
+      let a = (1 - away * (light ? 0.68 : 0.62)) * intro * (light ? 0.78 : 1);
+      a += ((light ? 0.9 : 1) * intro - a) * Math.min(1, uc.value * 1.4);
       uniforms.uAlpha.value += (a - uniforms.uAlpha.value) * Math.min(1, dt * 4);
       uniforms.uTintAmt.value += (tintAmt - uniforms.uTintAmt.value) * Math.min(1, dt * 2);
       // pointer influence eases in and out
@@ -519,6 +567,7 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       window.removeEventListener("scroll", onScrollName);
       window.removeEventListener("themechange", recolour);
       window.removeEventListener("themechange", onTheme);
+      window.removeEventListener("field:write", onWrite);
       document.removeEventListener("visibilitychange", onVis);
       geo.dispose();
       starGeo.dispose();
@@ -527,7 +576,7 @@ export default function LatentField({ arabicFamily, nameAr, lastAr }: { arabicFa
       renderer.dispose();
       canvas.remove();
     };
-  }, [arabicFamily, nameAr, lastAr]);
+  }, [arabicFamily, latinFamily, nameAr, lastAr]);
 
   return <div ref={hostRef} className="field" aria-hidden="true" />;
 }
