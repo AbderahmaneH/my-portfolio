@@ -2,37 +2,53 @@
 
 ## Morning summary
 
-**The run stopped early: the usage limit was reached during Phase 3. Phases 0, 1 and 2 are done, verified and committed on `redesign`. Phases 3, 4 and 5 are not started in code.** Nothing was pushed or deployed. No dependency was added.
+All six phases are done and committed on `redesign`, one commit per phase (plus a baseline commit of the work that was uncommitted when I started). Nothing was pushed or deployed. No dependency was added: `package.json` and the lockfile are untouched.
 
-### What changed
+The run was interrupted once by the usage limit after Phase 2 and resumed when you wrote "Continue"; Phases 3 to 5 were done after that.
 
-- **Phase 0 (audit).** Motion-code map, ten ranked weaknesses, the shape list. No site code.
-- **Phase 1 (intro and hero).** The particle field was rebuilt as a generic morph engine (any shape to any shape, interrupted morphs never pop, shapes can follow DOM elements). Intro is 2.2 s from first stroke to settled hero (was about 6 s on a fast machine), skippable by click, key or scroll, a blink on repeat visits. The Arabic name now sits centred in the right half, level with the Latin name. Headline and paragraph reveal line by line. Gap before the work section cut from 291 px to 123 px. New `src/lib/motion.ts` holds the easing family, durations and field constants.
-- **Phase 2 (work).** Eight project shapes; a sticky stage with a `02 / 08` counter and the morphing shape (a column beside the pile from 1240 px, a band above it below that); card scroll logic rewritten on layout arithmetic; work section 22% shorter at 1440.
+### What changed, phase by phase
 
-### Not done
+- **Phase 0, audit.** A map of the motion code, ten ranked weaknesses, and the particle shape proposed for each project. No site code.
+- **Phase 1, intro and hero.** The particle canvas was rebuilt as a generic morph engine: any shape can become any other, an interrupted morph never pops, and a shape can follow an element on the page. The intro draws your Arabic name, hands it to the particles in place and is over about 2 s after the first paint (it was about 6 s on a fast machine, longer on a slow one); a click, a key or a scroll skips it; repeat visits get a blink. The Arabic name now sits centred in the right half, level with the Latin headline. Headline and paragraph arrive line by line. The gap before the work section went from 291 px to 123 px.
+- **Phase 2, work.** Eight project shapes. A sticky stage carries a `02 / 08` counter and the shape of the project on top of the pile: a column beside the pile from 1240 px, a band above it on smaller screens. The work section is 22% shorter at 1440. The stack's scroll logic was rewritten on layout arithmetic.
+- **Phase 3, cursor and hovers.** A dot that keeps the pointer company, swells over links and becomes a "View" disc over project cards. Magnets on the hero buttons and both CV buttons. Every transition on the site now uses one easing; hovers run at 200 to 250 ms; no layout property is animated. Fixed an old bug where the lower part of a tilted card ignored clicks.
+- **Phase 4, About and Contact.** The portrait is graded with the site's violet and terracotta and uncovered by a mask on scroll. At Contact the particles gather into a turning ring around the headline; the headline's lines lean toward the pointer; the email is large and copies itself on click with a small confirmation.
+- **Phase 5, polish.** Listed in full at the end of this file. The headlines: one easing family across GSAP and CSS, word-by-word headings without blur, 59 dead CSS rules removed, small text brought up to WCAG AA in both themes, the particle engine split into its own script so it cannot delay the page, a CSS-only failsafe that uncovers the hero 1.3 s after first paint even if no script has run, 44 px touch targets, and fixes found while reviewing dark mode, 768 px and phone widths.
 
-- **Phase 3:** custom cursor, magnets on the CV buttons, hover pass. Only planned (the native cursor would stay visible, with the dot as a companion that grows into "View").
-- **Phase 4:** warm portrait grade, ring behind the contact headline, click-to-copy email. The contact section still shows the old network shape.
-- **Phase 5:** consistency pass, dark mode and 768 px review, throttled-mobile and reduced-motion review, full screenshot set. **Dark mode and 768 px have not been looked at at all** (the budget reserved them for Phase 5), and section titles below the hero still use the old per-letter reveal with blur.
+### What I measured
 
-### Unsure about
+- Intro on the production build, desktop: hand-off about 0.8 s after first paint, hero settled about 1.9 s after first paint.
+- Intro on an emulated phone (fast 4G, CPU four times slower, cold cache, uncompressed local server, so pessimistic): first paint at 1.3 s, hero settled 2.5 s after that. That is 3.8 s after tapping the link, which is over the brief's 2.5 s if you count from navigation. See "unsure". This was measured with the failsafe at 1.5 s; I then shortened it to 1.3 s, which should take about 0.2 s off, but did not re-measure (see the note on memory below).
+- Scrolling the hero and the whole work section with the CPU throttled four times, phone size: 59 fps on average, 4% of frames longer than 33 ms.
+- Reduced motion: no overlay, no smooth scroll, no cursor, every piece of content visible, particle forms static and still changing with the section.
+- Keyboard: 69 tab stops on the home page, every one with a visible focus ring.
+- Console: clean on the home page and a case page, light and dark, at 1440, 768 and 390.
+- `npm run build` passes (static export, all eight case pages).
 
-- The space above the hero headline on desktop is now empty.
-- On a real phone the stage band is about 100 px tall, so the project shape is icon-sized.
-- Frame rate was never measured on a real mid-range phone; only the safeguards are in (pixel-ratio caps, fewer points on low-power devices, point shedding when frames run long).
-- `redesign-screenshots/phase-2/` was still rendering when the run stopped; re-run `node scripts/redesign-shots.mjs phase-2` if the folder is incomplete.
+### What I am unsure about
+
+1. **Real devices.** Every number above comes from headless Chrome on this laptop. I have not seen the site on an actual mid-range Android phone or a five-year-old laptop, and headless Chrome draws WebGL in software, so its frame rates are not the same thing. The safeguards are in (pixel-ratio caps of 2 and 1.5, 5,000 points on low-power devices, shedding points when frames run long), but please scroll it on a real phone before you call the 60 fps budget met.
+2. **"Under 2.5 s on 4G".** Met when counted from the first paint; not met on my pessimistic emulation when counted from navigation, because the first paint itself took 1.3 s there. GitHub Pages serves compressed files over HTTP/2, which should be noticeably faster than my local server, but I could not measure it.
+3. **The cursor next to a real arrow.** Playwright does not draw the system cursor, so I never saw the arrow and the dot together. The offsets are reasoned, not eyeballed.
+4. **On a phone the project shape is small** (the band above the cards is about 100 px tall on a typical phone), so it reads as a glyph rather than a centrepiece. The city is the least clear at that size.
+5. **The empty space above the hero headline on desktop**, where the name used to float.
+6. **The portrait grade** is a taste call; it is two opacities in `.portrait::before` and `::after`.
+7. **Local build output.** `npm run build` overwrote the git-ignored `out/` folder with the redesigned site.
 
 ### The three decisions I most want your opinion on
 
-1. **The stage beside the pile.** It makes the "data becomes form" idea visible, but the desktop cards are narrower (about 930 px, covers about 560 px wide instead of 808).
-2. **All eight projects stay in the sticky stack**, rather than a featured stack plus a compact list. I kept them because each has a shape and the two Yantic apps are cards 7 and 8.
-3. **The hero form is still your Arabic name**, now level with the Latin headline, because the About copy describes it as the shape at the top of the page. A different form would need that paragraph changed.
+1. **The stage beside the pile.** Your cards were opaque and nearly full-width, so a shape "behind" them would have been hidden. I gave the shapes a stage next to the cards instead. It makes "data becomes form" visible and gives the counter a home, but the desktop cards are narrower (about 930 px, covers about 560 px wide, down from 808). The alternative is full-width cards with the shape only peeking out around them.
+2. **The system cursor stays visible.** The brief says the real cursor must never be lost, so the dot accompanies the arrow instead of replacing it. Most award sites hide the arrow. If you want that, set `CURSOR.replaceNative` to `true` in `src/lib/motion.ts`; it is already built, and the arrow still comes back whenever the dot is not being drawn.
+3. **All eight projects stay in the sticky stack**, rather than a featured stack plus a compact list. Each project now has its own shape, and the two Yantic production apps are cards 7 and 8; a compact list would bury the "ships production software" half of your story. If you would rather feature four or five, tell me which.
 
-### Also
+Two smaller ones: the hero form is still your Arabic name (the About copy describes it as "the shape at the top of this page", and copy was not to be changed); and at Contact the particles gather into a ring around your closing words rather than re-forming the name.
 
-- `next dev` reports that Next.js 16.4.0 has a known security vulnerability and recommends upgrading. I did not upgrade; a `next-upgrade/16.4.6` branch already exists locally.
-- The brief I followed is `CLAUDE copy.md` (it has the phases and the screenshot budget; `CLAUDE.md` does not).
+### Things for you to do
+
+- **Next.js advisory.** `next dev` and `next build` both stop once to say Next.js 16.4.0 has a known security vulnerability and recommend `next upgrade`. I did not upgrade (out of scope, and it changes dependencies). A `next-upgrade/16.4.6` branch already exists locally.
+- **`CLAUDE.md` versus `CLAUDE copy.md`.** The phases and the screenshot budget are only in the copy, which is the one I followed. You probably want to rename it over `CLAUDE.md`.
+- **Review screenshots** are in `redesign-screenshots/phase-0` to `phase-5` (git-ignored): one shot per section plus a full page, at 1440 and 390, light and dark; `phase-5` also has 768. Re-create any of them with `node scripts/redesign-shots.mjs phase-N [--tablet]` while the dev server is on port 3210.
+- **Memory.** Near the end the machine ran low on memory and Claude Code stopped my three background jobs: the dev server, a local server for the production build, and the final screenshot run. The screenshot run was repeated in smaller batches and is complete (102 files in `phase-5`). The dev server's entry shows as stopped, but its Node process survived and port 3210 was still answering when I finished; check Task Manager for a leftover `node` process if you want the memory back.
 
 ---
 
@@ -224,3 +240,43 @@ The About copy says "the shape at the top of this page is my name ... rebuilt fr
 
 - "The site ends where it began": I read this as the particles gathering again around your closing words, not as the Arabic name reappearing. The footer already carries the name in Arabic. If you wanted the name itself to re-form here, that is a one-line change of shape.
 - The portrait grade is a matter of taste; it is two opacities in `.portrait::before` / `::after`.
+
+---
+
+## Phase 5: Final polish
+
+**Plan (written before coding).** Make the motion language literally one thing in code, remove what is dead, check contrast and focus, then look at everything not yet looked at (dark mode, 768 px, the sections no phase touched, a case page), then measure on a throttled profile and on the production build.
+
+**What I fixed**
+
+Consistency
+- `Motion.tsx` rewritten on the shared constants: headings rise word by word out of masks (no per-letter stagger, no animated blur, no rotation); blocks, lists and figures reveal in 0.9 to 1 s on the site easing. The case-page cover no longer animates `border-radius`.
+- The page curtain uses the site easing (it had `power3.inOut`, `power2.out`, `expo.out`, `power2.in`).
+- CSS: looping animations use the in-out sibling of the site easing instead of `ease-in-out`; the number counters roll in 0.9 s instead of 2 s; eleven hover movements that took 0.4 to 0.9 s now take 250 ms; the card cover no longer animates a `filter` on hover.
+- 59 rules for markup that no longer exists were removed (marquee, section rail, progress bar, skill sphere, big-name block, old hero hints, the old cursor), along with three unused keyframes. The stylesheet went from 83.5 kB to about 76 kB.
+
+Accessibility
+- `--dim` text was 2.8:1 on the cream page and 4.1:1 on the dark one; it is now 4.9:1 and 5.8:1. Project accent colours used as small text in the light theme were as low as 3.7:1; they are mixed deeper and now pass 4.5:1.
+- The "write your name" field had no focus indicator beyond a 1 px colour change; its underline now thickens.
+- On touch screens every control is at least 44 px tall (six were between 24 and 38 px).
+- The scrolled header is more opaque, so a headline passing underneath does not compete with the menu.
+
+Performance
+- The particle engine (three.js, 562 kB before compression) is now its own chunk, loaded after the page is interactive. The text and buttons no longer wait for it.
+- A CSS failsafe lifts the intro overlay 1.3 s after first paint whether or not any script has run. Scripts that arrive in time do the proper hand-off, never later than that; scripts that arrive late leave the visible page alone instead of hiding it to replay the reveal.
+- Heading letters are no longer each promoted to their own compositor layer.
+
+Found in the review sheets
+- The contact ring slid onto the sentence below the headline when the section was scrolled off-centre (the tilt was solved in one step; it now iterates to under a pixel). It also clipped the tails of "that lasts."; it is wider and sits lower.
+- A long project name ("No SQL, But Injection") was cut off in the phone stage; it now wraps.
+- On phones the wave sat behind a full column of Experience text; it is lower and fainter there. The galaxy behind case pages is fainter.
+
+**What I checked**
+
+- Reduced motion, keyboard focus, touch targets, throttled frame pacing, production build and intro timing: numbers are in the morning summary.
+- Viewed as contact sheets (six small viewports per image): dark 1440, light 1440 (the sections no phase had touched), 768 in both themes, 390 in both themes, and a case page in both themes. Then two full-size views of the contact ring, centred and off-centre, after its fix.
+
+**Not done**
+
+- The case pages got the shared motion and contrast fixes but no design pass of their own; the brief's phases were about the home page.
+- No real-device testing (see "unsure").

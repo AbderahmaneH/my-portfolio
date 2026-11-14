@@ -9,6 +9,7 @@ import Icon from "../Icon";
 import { Chars } from "../ui";
 import type { IntroDetail } from "../Preloader";
 import { DUR, EASE, INTRO, STAGGER, TRAVEL } from "@/lib/motion";
+import { introTimeLeft } from "@/lib/intro";
 import { PERSON } from "@/content/site";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -21,16 +22,21 @@ export default function Hero() {
   useEffect(() => {
     const el = root.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let played = false;
+    // arrived after the intro's deadline: the text is already being read, so nothing is
+    // hidden and nothing is replayed
+    const late = !window.__introDone && introTimeLeft() <= 0;
+    let played = late;
     let rate = 1;
     let ledeTween: gsap.core.Tween | undefined;
     let split: SplitText | undefined;
 
     const ctx = gsap.context(() => {
-      gsap.set(".hero__title .line", { yPercent: TRAVEL.mask });
-      gsap.set(".hero__cta", { y: TRAVEL.rise * 0.6, opacity: 0 });
+      if (!late) {
+        gsap.set(".hero__title .line", { yPercent: TRAVEL.mask });
+        gsap.set(".hero__cta", { y: TRAVEL.rise * 0.6, opacity: 0 });
+      }
       // the paragraph is cut into the lines it actually wraps to, and cut again on resize
-      split = SplitText.create(".hero__lede", {
+      if (!late) split = SplitText.create(".hero__lede", {
         type: "lines",
         mask: "lines",
         autoSplit: true,

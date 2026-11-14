@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, type ComponentProps } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "gsap";
+import { EASE } from "@/lib/motion";
 
 type GoDetail = { href: string; label?: string };
 
@@ -61,11 +62,11 @@ export default function Curtain() {
       gsap.set(root.current, { visibility: "visible" });
       gsap
         .timeline({ onComplete: () => router.push(href) })
-        .to(a, { y: 0, duration: 0.85, ease: "power3.inOut", onUpdate: () => back.current!.setAttribute("d", rise(a.y, a.b)) }, 0)
-        .to(a, { b: 22, duration: 0.42, ease: "power2.out", yoyo: true, repeat: 1 }, 0)
-        .to(c, { y: 0, duration: 0.85, ease: "power3.inOut", onUpdate: () => front.current!.setAttribute("d", rise(c.y, c.b)) }, 0.1)
-        .to(c, { b: 22, duration: 0.42, ease: "power2.out", yoyo: true, repeat: 1 }, 0.1)
-        .fromTo(txt.current, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, 0.55);
+        .to(a, { y: 0, duration: 0.85, ease: EASE.inOut, onUpdate: () => back.current!.setAttribute("d", rise(a.y, a.b)) }, 0)
+        .to(a, { b: 22, duration: 0.42, ease: EASE.out, yoyo: true, repeat: 1 }, 0)
+        .to(c, { y: 0, duration: 0.85, ease: EASE.inOut, onUpdate: () => front.current!.setAttribute("d", rise(c.y, c.b)) }, 0.1)
+        .to(c, { b: 22, duration: 0.42, ease: EASE.out, yoyo: true, repeat: 1 }, 0.1)
+        .fromTo(txt.current, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: EASE.out }, 0.55);
     };
     window.addEventListener("curtain:go", onGo);
     return () => window.removeEventListener("curtain:go", onGo);
@@ -90,11 +91,11 @@ export default function Curtain() {
             front.current!.setAttribute("d", rise(100, 0));
           },
         })
-        .to(txt.current, { yPercent: -60, opacity: 0, duration: 0.4, ease: "power2.in" }, 0.05)
-        .to(c, { y: 0, duration: 0.95, ease: "power3.inOut", onUpdate: () => front.current!.setAttribute("d", lift(c.y, c.b)) }, 0.15)
-        .to(c, { b: 22, duration: 0.47, ease: "power2.out", yoyo: true, repeat: 1 }, 0.15)
-        .to(a, { y: 0, duration: 0.95, ease: "power3.inOut", onUpdate: () => back.current!.setAttribute("d", lift(a.y, a.b)) }, 0.27)
-        .to(a, { b: 22, duration: 0.47, ease: "power2.out", yoyo: true, repeat: 1 }, 0.27);
+        .to(txt.current, { yPercent: -60, opacity: 0, duration: 0.4, ease: EASE.inOut }, 0.05)
+        .to(c, { y: 0, duration: 0.95, ease: EASE.inOut, onUpdate: () => front.current!.setAttribute("d", lift(c.y, c.b)) }, 0.15)
+        .to(c, { b: 22, duration: 0.47, ease: EASE.out, yoyo: true, repeat: 1 }, 0.15)
+        .to(a, { y: 0, duration: 0.95, ease: EASE.inOut, onUpdate: () => back.current!.setAttribute("d", lift(a.y, a.b)) }, 0.27)
+        .to(a, { b: 22, duration: 0.47, ease: EASE.out, yoyo: true, repeat: 1 }, 0.27);
       window.dispatchEvent(new Event("page:enter"));
     });
     return () => cancelAnimationFrame(id);

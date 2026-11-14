@@ -2,6 +2,7 @@
 //
 //   node scripts/redesign-shots.mjs phase-1            1440 + 390, light + dark
 //   node scripts/redesign-shots.mjs phase-5 --tablet   adds 768
+//   node scripts/redesign-shots.mjs phase-5 --widths=768 --themes=dark   one slice of it
 //
 // Needs the dev server (or `npm start`) running; override the address with SITE_URL.
 // Playwright is not a project dependency: it is taken from the project if someone
@@ -38,12 +39,15 @@ const URL = process.env.SITE_URL || "http://localhost:3210/";
 const out = join(root, "redesign-screenshots", phase);
 mkdirSync(out, { recursive: true });
 
+// --widths=1440,390 and --themes=dark narrow a run (handy on a machine short of memory)
+const pick = (flag) => process.argv.find((a) => a.startsWith(`--${flag}=`))?.split("=")[1].split(",");
+const widths = pick("widths")?.map(Number);
 const SIZES = [
   { w: 1440, h: 900 },
-  ...(tablet ? [{ w: 768, h: 1024, touch: true }] : []),
+  ...(tablet || widths?.includes(768) ? [{ w: 768, h: 1024, touch: true }] : []),
   { w: 390, h: 844, touch: true, dpr: 2 },
-];
-const THEMES = ["light", "dark"];
+].filter((s) => !widths || widths.includes(s.w));
+const THEMES = ["light", "dark"].filter((t) => !pick("themes") || pick("themes").includes(t));
 
 /* Where the viewport stops for the per-section shots. `at` is the fraction of the
    viewport height the element's top should sit at. */

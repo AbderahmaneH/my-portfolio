@@ -189,7 +189,7 @@ const NAME_UNTIL = 0.35;
 const SECTION_LINE = 0.6;
 /** the ring round the contact headline: how much wider than the text, how many px clear of
     it above and below, how fast it turns */
-const RING = { roomX: 1.6, clear: 26, spin: 0.05, alpha: 0.85 };
+const RING = { roomX: 1.9, clear: 28, spin: 0.05, alpha: 0.85 };
 /** the stage must be at least this big (px, each way) for a project shape to be worth drawing */
 const STAGE_MIN = 56;
 /** ... and from this size up its points are drawn at full size */
@@ -201,9 +201,9 @@ declare global {
   }
 }
 
-type Props = { arabicFamily: string; latinFamily: string; nameAr: string; lastAr: string; fullAr: string };
+export type FieldProps = { arabicFamily: string; latinFamily: string; nameAr: string; lastAr: string; fullAr: string };
 
-export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr, fullAr }: Props) {
+export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr, fullAr }: FieldProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const pathRef = useRef(pathname);
@@ -512,9 +512,10 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       if (key.startsWith("custom:")) return { ...POSE, s: Math.min(hw * (wide ? 0.62 : 0.86), (hh * 0.3) / customH), y: hh * (wide ? 0.36 : 0.4), drift: 0.006 };
       switch (key) {
         case "galaxy":
-          return { ...POSE, s: m, x: wide ? hw * 0.25 : 0, y: wide ? 0 : hh * 0.1, z: -1, tilt: -1.05, spin: 0.035, alpha: QUIET, drift: 0.03 };
+          return { ...POSE, s: m, x: wide ? hw * 0.25 : 0, y: wide ? 0 : hh * 0.1, z: -1, tilt: -1.05, spin: 0.035, alpha: QUIET * 0.75, drift: 0.03 };
         case "wave":
-          return { ...POSE, s: hw * 0.95, y: -hh * 0.42, tilt: 0.38, wave: 1, alpha: QUIET, drift: 0.02 };
+          // on a phone the sheet is behind a full column of text: lower and fainter
+          return { ...POSE, s: hw * 0.95, y: -hh * (wide ? 0.42 : 0.6), tilt: 0.38, wave: 1, alpha: wide ? QUIET : QUIET * 0.6, drift: 0.02 };
         case "globe":
           // on the portrait's side of the page, clear of the running text
           return { ...POSE, s: m * (wide ? 0.62 : 0.8), x: wide ? -hw * 0.56 : 0, y: wide ? -hh * 0.3 : hh * 0.3, z: -0.5, tilt: -0.38, spin: 0.07, alpha: wide ? QUIET : QUIET * 0.7, drift: 0.02 };
@@ -537,12 +538,16 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
           // half, so the tilt and the centre are solved for the ellipse as it is seen:
           // top and bottom arcs the same distance above and below the text.
           const R = Math.min((wl(r - l) / 2) * RING.roomX, hw * 0.98);
-          const H = Math.min(wl((b - t) / 2 + RING.clear), R);
+          const half = Math.min(wl((b - t) / 2 + RING.clear), R);
           const cy = wy((t + b) / 2);
-          let k = Math.sqrt(1 - (H / R) ** 2);
-          const sin = Math.min(1, (H + (cy * R * k) / CAM_Z) / R);
-          k = Math.sqrt(1 - sin * sin);
-          return { ...ring, s: R, x: wx((l + r) / 2), y: cy + (H * R * k) / CAM_Z, tilt: Math.asin(sin) };
+          // sin and cos of the tilt depend on each other once the block is off the middle
+          // of the screen; a few rounds settle it to well under a pixel
+          let sin = half / R, cos = Math.sqrt(1 - sin * sin);
+          for (let n = 0; n < 6; n++) {
+            sin = Math.min(1, Math.max(0.05, (half + (cy * R * cos) / CAM_Z) / R));
+            cos = Math.sqrt(1 - sin * sin);
+          }
+          return { ...ring, s: R, x: wx((l + r) / 2), y: cy + (half * R * cos) / CAM_Z, tilt: Math.asin(sin) };
         }
         default: // ambient
           return { ...POSE, s: Math.max(hw, hh) * 1.15, z: -1.2, alpha: 0.5, drift: 0.05 };

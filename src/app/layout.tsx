@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import Aurora from "@/components/Aurora";
 import Preloader from "@/components/Preloader";
 import Pointer from "@/components/Pointer";
-import LatentField from "@/components/field/LatentField";
+import Field from "@/components/field/Field";
 import { BASE, PERSON } from "@/content/site";
 import "./globals.css";
 
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="atmos" aria-hidden="true" />
         <Aurora className="aurora--page" />
-        <LatentField arabicFamily={arabic.style.fontFamily} latinFamily={display.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} fullAr={PERSON.fullAr} />
+        <Field arabicFamily={arabic.style.fontFamily} latinFamily={display.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} fullAr={PERSON.fullAr} />
         <SmoothScroll />
         <Header />
         {children}

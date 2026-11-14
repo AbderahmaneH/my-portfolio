@@ -70,6 +70,13 @@ export const INTRO = {
   handoff: 0.45,
   /** never wait longer than this for the particle field before moving on */
   fieldCap: 1.3,
+  /** The overlay starts to lift this long after the first paint, whatever has or has not
+      loaded: a CSS animation does it (--t-intro-deadline), so it holds even if no script
+      ever runs. Scripts that arrive before it do the proper hand-off, never later than this;
+      scripts that arrive after it leave the page alone. */
+  deadline: 1.3,
+  /** the same, for a visitor who has already seen the intro this session */
+  deadlineSeen: 0.3,
   /** a returning visitor in the same session only gets a blink */
   seenFade: 0.3,
   /** hero text starts this long after the hand-off begins */

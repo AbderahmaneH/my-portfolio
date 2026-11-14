@@ -3,50 +3,40 @@
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { DUR, EASE, ENTER } from "@/lib/motion";
+import { DUR, EASE, ENTER, STAGGER, TRAVEL } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* One choreography per page, keyed off data-m attributes so the markup stays
-   server-rendered and fully readable without JavaScript. */
+   server-rendered and fully readable without JavaScript. Everything here uses the
+   shared easing and durations (src/lib/motion.ts) and moves only transform, opacity
+   and clip-path. Scrubbed tweens are linear on purpose: the scroll is their easing. */
 export default function Motion() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
+      // headings: each word rises out of its own mask, one after the other
       gsap.utils.toArray<HTMLElement>("[data-m='chars']").forEach((el) => {
-        gsap.from(el.querySelectorAll(".char"), {
-          yPercent: 100,
-          rotate: 4,
-          opacity: 0,
-          filter: "blur(8px)",
-          duration: 1.4,
-          ease: "expo.out",
-          stagger: 0.024,
-          clearProps: "filter",
-          scrollTrigger: { trigger: el, start: "top 88%" },
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: ENTER.text } });
+        el.querySelectorAll<HTMLElement>(".word").forEach((word, i) => {
+          tl.from(word.querySelectorAll(".char"), { yPercent: TRAVEL.mask, duration: DUR.reveal, ease: EASE.out }, i * STAGGER.word);
         });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-m='rise']").forEach((el) => {
-        gsap.from(el, { y: 50, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } });
+        gsap.from(el, { y: TRAVEL.rise, opacity: 0, duration: DUR.reveal, ease: EASE.out, scrollTrigger: { trigger: el, start: ENTER.block } });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-m='stagger']").forEach((el) => {
-        gsap.from(el.children, {
-          y: 34,
-          opacity: 0,
-          duration: 1,
-          ease: "expo.out",
-          stagger: 0.07,
-          scrollTrigger: { trigger: el, start: "top 88%" },
-        });
+        gsap.from(el.children, { y: TRAVEL.rise, opacity: 0, duration: DUR.reveal, ease: EASE.out, stagger: STAGGER.item, scrollTrigger: { trigger: el, start: ENTER.text } });
       });
 
+      // a figure opening out of a slightly smaller frame
       gsap.utils.toArray<HTMLElement>("[data-m='clip']").forEach((el) => {
         const img = el.querySelector("img");
-        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%" } });
-        tl.fromTo(el, { clipPath: "inset(14% 8% 14% 8% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 18px)", duration: 1.5, ease: "expo.out" });
-        if (img) tl.fromTo(img, { scale: 1.22 }, { scale: 1, duration: 1.8, ease: "expo.out" }, 0);
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: ENTER.text } });
+        tl.fromTo(el, { clipPath: "inset(12% 7% 12% 7% round 24px)" }, { clipPath: "inset(0% 0% 0% 0% round 18px)", duration: DUR.revealLong, ease: EASE.out });
+        if (img) tl.fromTo(img, { scale: 1.16 }, { scale: 1, duration: DUR.revealLong, ease: EASE.out }, 0);
       });
 
       // a picture uncovered from the top, settling as it appears
@@ -58,12 +48,9 @@ export default function Motion() {
         if (img) tl.fromTo(img, { scale: 1.16, yPercent: -5 }, { scale: 1, yPercent: 0, duration: DUR.revealLong, ease: EASE.out }, 0);
       });
 
+      // a cover that grows to full size as it is scrolled into place
       gsap.utils.toArray<HTMLElement>("[data-m='grow']").forEach((el) => {
-        gsap.fromTo(
-          el,
-          { scale: 0.86, borderRadius: 48, opacity: 0.6 },
-          { scale: 1, borderRadius: 22, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 25%", scrub: 0.6 } },
-        );
+        gsap.fromTo(el, { scale: 0.88, opacity: 0.6 }, { scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 25%", scrub: 0.6 } });
       });
 
       gsap.utils.toArray<HTMLElement>("[data-m='parallax']").forEach((el) => {
