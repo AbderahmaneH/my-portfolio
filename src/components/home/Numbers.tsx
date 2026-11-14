@@ -36,7 +36,7 @@ function Roll({ value }: { value: string }) {
 
 export default function Numbers() {
   return (
-    <section className="numbers" aria-labelledby="numbers-title">
+    <section className="numbers" data-field="ambient" aria-labelledby="numbers-title">
       <div className="section-head">
         <p className="eyebrow">In numbers</p>
         <h2 id="numbers-title" className="section-title" data-m="chars" aria-label="The work, counted.">

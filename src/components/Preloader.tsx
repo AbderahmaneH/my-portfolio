@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { EASE, INTRO } from "@/lib/motion";
 import { PERSON } from "@/content/site";
 
 declare global {
@@ -10,79 +11,99 @@ declare global {
   }
 }
 
-/* A quiet moment while the field builds: the name, a hairline, a number.
-   Full length on the first visit of a session, a blink after that. Fires intro:done. */
+export type IntroDetail = { skipped: boolean };
+
+/* The intro. The Arabic name is drawn (a CSS animation, so it starts with the first
+   paint, before any script), then the overlay and the ink fade while the particle
+   field, which has formed the same name in the same place underneath, carries the
+   points off into the hero. 2.5 s at most from the first stroke to a settled page.
+
+   A click, a key or a scroll skips it. A visitor who has seen it this session gets a
+   blink (the `intro-seen` class is set by the inline script in the layout). With
+   reduced motion there is no overlay at all. Fires `intro:done`. */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
-  const [pct, setPct] = useState(0);
 
   useEffect(() => {
-    const done = () => {
+    const el = root.current;
+    const html = document.documentElement;
+    const announce = (skipped: boolean) => {
       window.__introDone = true;
-      window.dispatchEvent(new Event("intro:done"));
+      window.dispatchEvent(new CustomEvent<IntroDetail>("intro:done", { detail: { skipped } }));
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      root.current?.remove();
-      done();
+    if (!el) return;
+    if (window.__introDone) {
+      el.style.display = "none";
       return;
     }
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("seen-intro") === "1";
-      sessionStorage.setItem("seen-intro", "1");
-    } catch {}
-    document.documentElement.classList.add("is-loading");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.display = "none";
+      announce(true);
+      return;
+    }
+    const seen = html.classList.contains("intro-seen");
+    html.classList.add("is-loading");
 
-    let ready = false;
-    const onReady = () => (ready = true);
-    window.addEventListener("latent:ready", onReady);
-    const minT = seen ? 0.45 : 1.5;
-    const maxT = 3.5;
-    const t0 = performance.now();
-    const state = { p: 0 };
-    let raf = 0;
-    let leaving = false;
+    let left = false;
+    let fade: gsap.core.Tween | undefined;
+    const timers: number[] = [];
+    const skipEvents = ["pointerdown", "keydown", "wheel", "touchmove"] as const;
+    const skip = () => leave(true);
+    const unlisten = () => skipEvents.forEach((n) => window.removeEventListener(n, skip));
 
-    const leave = () => {
-      leaving = true;
-      document.documentElement.classList.remove("is-loading");
-      gsap
-        .timeline({ onComplete: () => root.current?.remove() })
-        .to(".pre__inner", { y: -16, opacity: 0, duration: 0.7, ease: "power2.in" })
-        .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.2, ease: "expo.inOut" }, "-=0.2")
-        .add(done, "-=0.7");
-    };
+    function leave(skipped: boolean) {
+      if (left) return;
+      left = true;
+      unlisten();
+      timers.forEach((t) => window.clearTimeout(t));
+      html.classList.remove("is-loading");
+      el!.style.pointerEvents = "none";
+      announce(skipped);
+      fade = gsap.to(el, {
+        opacity: 0,
+        duration: skipped ? INTRO.seenFade : INTRO.handoff,
+        ease: EASE.out,
+        onComplete: () => {
+          el!.style.display = "none";
+        },
+      });
+    }
 
-    const tick = () => {
-      const t = (performance.now() - t0) / 1000;
-      const goal = ready || t > maxT ? 1 : Math.min(0.92, t / minT);
-      state.p += (Math.min(goal, t / minT) - state.p) * 0.1;
-      const p = Math.min(1, state.p);
-      setPct(Math.round(p * 100));
-      if (p > 0.995 && !leaving) return leave();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    if (seen) {
+      // a blink: one frame of the page colour, then the hero
+      timers.push(window.setTimeout(() => leave(true), 60));
+    } else {
+      skipEvents.forEach((n) => window.addEventListener(n, skip, { passive: true }));
+      // go when the name has been drawn and the particles are ready to take it,
+      // or when the field has had long enough
+      const fill = el.querySelector<HTMLElement>(".pre__fill");
+      const drawn = fill?.getAnimations?.()[0]?.finished.catch(() => {}) ?? new Promise((res) => timers.push(window.setTimeout(res, INTRO.draw * 1000)));
+      const field = new Promise<void>((res) => {
+        if (window.__fieldReady) return res();
+        window.addEventListener("latent:ready", () => res(), { once: true });
+        timers.push(window.setTimeout(res, INTRO.fieldCap * 1000));
+      });
+      Promise.all([drawn, field]).then(() => {
+        if (!left) timers.push(window.setTimeout(() => leave(false), INTRO.hold * 1000));
+      });
+    }
+
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("latent:ready", onReady);
-      document.documentElement.classList.remove("is-loading");
+      // (React runs effects twice in development: leave everything as it was found)
+      unlisten();
+      timers.forEach((t) => window.clearTimeout(t));
+      html.classList.remove("is-loading");
+      if (!left) return;
+      fade?.kill();
     };
   }, []);
 
   return (
     <div ref={root} className="pre" aria-hidden="true">
-      <div className="pre__inner">
-        <span className="pre__name" lang="ar" dir="rtl">
-          <span className="pre__ghost">{PERSON.fullAr}</span>
-          <span className="pre__fill" style={{ clipPath: `inset(0 0 0 ${100 - pct}%)` }}>
-            {PERSON.fullAr}
-          </span>
-        </span>
-        <div className="pre__bar">
-          <i style={{ transform: `scaleX(${pct / 100})` }} />
-        </div>
-      </div>
+      <span className="pre__name" lang="ar" dir="rtl">
+        <span className="pre__ghost">{PERSON.fullAr}</span>
+        <span className="pre__fill">{PERSON.fullAr}</span>
+      </span>
     </div>
   );
 }

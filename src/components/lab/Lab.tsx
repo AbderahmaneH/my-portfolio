@@ -44,7 +44,7 @@ export default function Lab() {
   };
 
   return (
-    <section id="lab" className="lab" aria-labelledby="lab-title">
+    <section id="lab" className="lab" data-field="ambient" aria-labelledby="lab-title">
       <div className="section-head">
         <p className="eyebrow">The lab</p>
         <h2 id="lab-title" className="section-title" data-m="chars" aria-label="Small enough to run here.">

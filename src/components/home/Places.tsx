@@ -9,7 +9,7 @@ const PLACES = [
 /* Where the work happened, at a glance: three names, three roles. */
 export default function Places() {
   return (
-    <section className="places" aria-label="Where I work and study">
+    <section className="places" data-field="ambient" aria-label="Where I work and study">
       <ul className="places__list" data-m="stagger">
         {PLACES.map((p) => (
           <li key={p.org}>

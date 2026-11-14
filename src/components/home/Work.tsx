@@ -95,7 +95,7 @@ export default function Work() {
   }, []);
 
   return (
-    <section ref={root} id="work" className="work" data-shape="1" aria-labelledby="work-title">
+    <section ref={root} id="work" className="work" data-field="ambient" aria-labelledby="work-title">
       <div className="section-head">
         <p className="eyebrow">Selected work</p>
         <h2 id="work-title" className="section-title" data-m="chars" aria-label="Things I've built.">

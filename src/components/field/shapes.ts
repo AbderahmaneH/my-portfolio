@@ -1,5 +1,7 @@
 /* Point-cloud targets for the latent field. Every shape is generated once, centred on the
-   origin at roughly unit size; the field scales and places them per viewport. */
+   origin at roughly unit size; the field scales and places them per viewport.
+   Points are sampled in random order, so drawing only the first part of a shape (which the
+   field does on slow devices) still shows the whole of it, just thinner. */
 
 export type Rand = () => number;
 
@@ -18,7 +20,7 @@ const gauss = (r: Rand) => (r() + r() + r() + r() - 2) / 2;
 
 /** A word (the Arabic name, or whatever a visitor types), sampled from rasterised glyphs.
     x spans [-1, 1]; returns the height too. */
-export function nameShape(N: number, text: string, family: string, r: Rand, style = "700") {
+export function nameShape(N: number, text: string, family: string, r: Rand, style = "700", wordSpacingEm = 0) {
   const cw = 1800;
   const ch = 640;
   const c = document.createElement("canvas");
@@ -29,10 +31,16 @@ export function nameShape(N: number, text: string, family: string, r: Rand, styl
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.direction = /[֐-ࣿ]/.test(text) ? "rtl" : "ltr";
-  ctx.font = `${style} 360px ${family}`;
+  // match CSS word-spacing where the browser's canvas can (it is only a nicety)
+  const spaced = ctx as CanvasRenderingContext2D & { wordSpacing?: string };
+  const setFont = (px: number) => {
+    ctx.font = `${style} ${px}px ${family}`;
+    if (wordSpacingEm && "wordSpacing" in spaced) spaced.wordSpacing = `${(px * wordSpacingEm).toFixed(1)}px`;
+  };
+  setFont(360);
   // long text shrinks to stay inside the canvas
   const tw = ctx.measureText(text).width;
-  if (tw > cw * 0.92) ctx.font = `${style} ${Math.floor((360 * cw * 0.92) / tw)}px ${family}`;
+  if (tw > cw * 0.92) setFont(Math.floor((360 * cw * 0.92) / tw));
   ctx.fillText(text, cw / 2, ch / 2);
   const data = ctx.getImageData(0, 0, cw, ch).data;
   const px: number[] = [];
@@ -88,9 +96,18 @@ export function waveShape(N: number, r: Rand) {
   const out = new Float32Array(N * 3);
   const side = Math.ceil(Math.sqrt(N * 1.6));
   const rows = Math.ceil(N / side);
+  // visit the grid in a shuffled order, so any prefix of the points is an even sample
+  const order = new Uint32Array(N);
+  for (let i = 0; i < N; i++) order[i] = i;
+  for (let i = N - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    const t = order[i];
+    order[i] = order[j];
+    order[j] = t;
+  }
   for (let i = 0; i < N; i++) {
-    const gx = i % side;
-    const gz = Math.floor(i / side);
+    const gx = order[i] % side;
+    const gz = Math.floor(order[i] / side);
     out[i * 3] = (gx / (side - 1) - 0.5) * 2.8 + (r() - 0.5) * 0.004;
     out[i * 3 + 1] = 0;
     out[i * 3 + 2] = (gz / Math.max(1, rows - 1)) * -1.6 + 0.6;
@@ -155,6 +172,21 @@ export function networkShape(N: number, r: Rand) {
     out[i * 3] = x;
     out[i * 3 + 1] = y;
     out[i * 3 + 2] = z;
+  }
+  return out;
+}
+
+/** Raw data before it becomes form: a loose scatter that keeps to the edges of the frame,
+    so whatever is being read in the middle of the page stays clean. Unit square, x and y in [-1, 1]. */
+export function ambientShape(N: number, r: Rand) {
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const a = r() * Math.PI * 2;
+    // most points sit in a wide band near and beyond the edge; a few wander in
+    const rad = r() < 0.16 ? Math.sqrt(r()) * 0.75 : 0.74 + Math.pow(r(), 1.6) * 0.75;
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = Math.sin(a) * rad;
+    out[i * 3 + 2] = (r() - 0.6) * 0.5;
   }
   return out;
 }

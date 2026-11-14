@@ -6,7 +6,7 @@ import { COURSEWORK, EXPERIENCE, LANGUAGES, PERSON, SKILLS } from "@/content/sit
 
 export function Experience() {
   return (
-    <section id="experience" className="xp" data-shape="2" aria-labelledby="xp-title">
+    <section id="experience" className="xp" data-field="wave" aria-labelledby="xp-title">
       <div className="section-head">
         <p className="eyebrow">Experience</p>
         <h2 id="xp-title" className="section-title" data-m="chars" aria-label="Out in the field.">
@@ -72,7 +72,7 @@ export function Experience() {
 
 export function About() {
   return (
-    <section id="about" className="about" data-shape="3" aria-labelledby="about-title">
+    <section id="about" className="about" data-field="globe" aria-labelledby="about-title">
       <div className="section-head">
         <p className="eyebrow">About</p>
         <h2 id="about-title" className="section-title" data-m="chars" aria-label="The person behind it.">
@@ -159,7 +159,7 @@ export function About() {
 
 export function Contact() {
   return (
-    <section id="contact" className="contact" data-shape="4" aria-labelledby="contact-title">
+    <section id="contact" className="contact" data-field="contact" aria-labelledby="contact-title">
       <p className="eyebrow">Get in touch</p>
       <h2 id="contact-title" className="contact__title" data-m="chars" aria-label="Let's build something that lasts.">
         <Chars text="Let’s build" className="line" />

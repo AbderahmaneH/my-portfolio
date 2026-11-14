@@ -41,8 +41,9 @@ export const viewport: Viewport = {
   ],
 };
 
-// runs before paint so the page never flashes the wrong theme
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}})();`;
+// runs before paint so the page never flashes the wrong theme, and so a visitor who has
+// already seen the intro in this session never sees the name being drawn again
+const themeScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t}catch(e){d.dataset.theme="dark"}try{if(sessionStorage.getItem("seen-intro")==="1")d.classList.add("intro-seen");else sessionStorage.setItem("seen-intro","1")}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -56,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="atmos" aria-hidden="true" />
         <Aurora className="aurora--page" />
-        <LatentField arabicFamily={arabic.style.fontFamily} latinFamily={display.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} />
+        <LatentField arabicFamily={arabic.style.fontFamily} latinFamily={display.style.fontFamily} nameAr={PERSON.nameAr} lastAr={PERSON.lastAr} fullAr={PERSON.fullAr} />
         <SmoothScroll />
         <Header />
         {children}

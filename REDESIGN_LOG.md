@@ -81,3 +81,32 @@ The About copy says "the shape at the top of this page is my name ... rebuilt fr
 - **Phase 3** new `Cursor.tsx`, `Motion.tsx`, CSS. Dot cursor with a "View" state, magnets on primary and CV buttons, hover pass. The native cursor stays.
 - **Phase 4** `Sections.tsx`, `ui.tsx`, CSS. Warm portrait grade with a mask reveal; ring behind the contact headline; headline answers the pointer; large click-to-copy email.
 - **Phase 5** Whole-site pass: one easing family, durations, layout-property animations, contrast, reduced motion, throttled mobile, full screenshot set.
+
+---
+
+## Phase 1: Intro and hero
+
+**Plan (written before coding).** Rebuild the field around a generic morph (from/to), make the intro a CSS draw plus a hand-off to the particles, place the name in the right half level with the headline, reveal the hero by lines, close the gap before the work section. Files: `LatentField.tsx`, `shapes.ts`, `Preloader.tsx`, `Hero.tsx`, `layout.tsx`, `globals.css`, new `src/lib/motion.ts`. Risk: the field is behind every page.
+
+**What changed**
+
+- **`src/lib/motion.ts` (new).** One easing family (`cubic-bezier(0.22, 1, 0.36, 1)` and its in-out sibling, registered with GSAP as `site.out` / `site.inOut`), durations, staggers, travel distances, the intro timings and the field's numbers (particle counts, pixel-ratio caps, morph length). CSS mirrors them as `--ease`, `--ease-io`, `--t-hover`, `--t-reveal`, `--t-intro-draw`.
+- **Particle field, rewritten as a morph engine.** Two position attributes and a progress uniform instead of seven attributes blended by neighbour. Any shape morphs into any other in 1.6 s with a staggered ease-out and a small swing through depth. An interrupted morph is baked on the CPU with the same formula, so points never jump. Each shape has a pose (scale, centre, tilt, turn, presence) and the centre can follow a DOM element. Sections now say which shape they want with `data-field="…"` (replaces `data-shape="0..4"`).
+- **Intro.** The name is drawn right-to-left by a CSS animation (0.8 s, starts at first paint, before hydration). The field forms the same full name in the same place under the overlay; then the overlay and the ink fade (0.45 s) while the points travel to the hero. Click, key, wheel or touch-move skips it (0.3 s fade, hero plays 1.6x faster). Repeat visits in a session get a blink: an inline script adds `intro-seen` before paint. Reduced motion: no overlay at all (CSS), content is simply there.
+- **Hero.** The Arabic name sits centred in the right half, level with the Latin name (it reads the headline's position), so the two names face each other. On tall screens it sits between the header and the headline. It still breathes between first and family name (5 s / 3.4 s) and a tap still flips it. It scrolls away with the page and dissolves into a loose scatter at 35% of the first screen.
+- **Line reveal.** Headline lines rise out of masks; the paragraph is split into the lines it actually wraps to (GSAP SplitText, already in the installed `gsap` package, re-split on resize); buttons follow, quieter. No more per-letter blur.
+- **Gap.** Places to "Selected work": 291 px to 123 px at 1440, 171 px to 73 px at 390.
+- **Performance.** Pixel ratio capped at 2 (1.5 on touch); 5,000 points on low-power devices (4 cores and 4 GB or less); shapes other than the name are generated only when first needed; the field sheds points if frames run long; it pauses when the tab is hidden or the canvas is out of view; under reduced motion it only redraws when something changed. Layout is read for at most one element per frame.
+
+**What I checked**
+
+- Intro, first visit, dev server (slower than production): first stroke at 0.31 s, hand-off at 1.46 s, headline settled 2.25 s, paragraph and buttons 2.55 s after navigation. That is 2.2 s from first stroke to a settled hero.
+- Skip by key and by wheel: overlay gone within 0.3 s, page scrolls immediately. Repeat visit: no name, overlay fades. Reduced motion: overlay `display: none`, hero static, Lenis off, canvas present.
+- Scroll sweep through every section and back: no console errors at 1440 or 390, no horizontal overflow.
+- Viewed: hero at 1440 and 390 (light), and one mid-hand-off frame at each width.
+
+**Unsure about**
+
+- The space above the headline on desktop is now empty (the name used to float there). I think the two names on one line is the stronger composition, but it is a taste call.
+- Pressing Space to skip also scrolls a page, because that is what Space does. Left as is.
+- Section titles below the hero still use the old per-letter reveal until Phase 5.

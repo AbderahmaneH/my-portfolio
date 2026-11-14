@@ -3,52 +3,86 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { TLink } from "../Curtain";
 import Icon from "../Icon";
 import { Chars } from "../ui";
+import type { IntroDetail } from "../Preloader";
+import { DUR, EASE, INTRO, STAGGER, TRAVEL } from "@/lib/motion";
 import { PERSON } from "@/content/site";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
-  // the intro waits for the preloader to lift
+  // the hero waits for the intro to hand over, then arrives line by line:
+  // the name leads, the paragraph follows, the buttons come last and quietest
   useEffect(() => {
     const el = root.current!;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let played = false;
+    let rate = 1;
+    let ledeTween: gsap.core.Tween | undefined;
+    let split: SplitText | undefined;
+
     const ctx = gsap.context(() => {
-      gsap.set(".hero__title .char", { yPercent: 110, opacity: 0, filter: "blur(10px)" });
-      gsap.set(".hero [data-intro]", { y: 20, opacity: 0 });
-      // leaving: the copy lifts and thins out as the field takes over
+      gsap.set(".hero__title .line", { yPercent: TRAVEL.mask });
+      gsap.set(".hero__cta", { y: TRAVEL.rise * 0.6, opacity: 0 });
+      // the paragraph is cut into the lines it actually wraps to, and cut again on resize
+      split = SplitText.create(".hero__lede", {
+        type: "lines",
+        mask: "lines",
+        autoSplit: true,
+        aria: "none",
+        linesClass: "hero__lede-line",
+        onSplit: (self) => {
+          // a re-split after the reveal has started must not hide the text again
+          ledeTween = gsap.from(self.lines, { yPercent: TRAVEL.mask, duration: DUR.reveal, ease: EASE.out, stagger: STAGGER.line, paused: !played });
+          if (played) ledeTween.progress(1);
+          return ledeTween;
+        },
+      });
+      // leaving: the copy lifts and thins out as the page moves on
       gsap.to(".hero__copy", { yPercent: -14, opacity: 0, ease: "none", scrollTrigger: { trigger: el, start: "8% top", end: "62% top", scrub: 0.4 } });
     }, el);
-    const play = () =>
+
+    const play = (e?: Event) => {
+      if (played) return;
+      played = true;
+      if ((e as CustomEvent<IntroDetail> | undefined)?.detail?.skipped) rate = INTRO.skipRate;
       ctx.add(() => {
-        gsap
-          .timeline({ delay: 0.1 })
-          .to(".hero__title .char", { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.6, ease: "expo.out", stagger: 0.03, clearProps: "transform,filter" })
-          .to(".hero [data-intro]", { y: 0, opacity: 1, duration: 1.4, ease: "expo.out", stagger: 0.1 }, 0.3);
+        const tl = gsap.timeline({ delay: INTRO.heroDelay });
+        tl.to(".hero__title .line", { yPercent: 0, duration: DUR.reveal, ease: EASE.out, stagger: STAGGER.line }, 0);
+        if (ledeTween) tl.add(ledeTween.play(), STAGGER.line * 2.5);
+        tl.to(".hero__cta", { y: 0, opacity: 1, duration: DUR.revealShort, ease: EASE.out }, STAGGER.line * 5);
+        tl.timeScale(rate);
       });
+    };
     if (window.__introDone) play();
     else window.addEventListener("intro:done", play, { once: true });
     return () => {
       window.removeEventListener("intro:done", play);
+      split?.revert();
       ctx.revert();
     };
   }, []);
 
   return (
-    <section ref={root} className="hero" data-shape="0" aria-labelledby="hero-title">
+    <section ref={root} className="hero" data-field="name" aria-labelledby="hero-title">
       <div className="hero__copy">
         <h1 id="hero-title" className="hero__title" aria-label={PERSON.name}>
-          <Chars text={PERSON.first} className="line" />
-          <Chars text={PERSON.last} className="line line--accent" />
+          <span className="mask">
+            <Chars text={PERSON.first} className="line" />
+          </span>
+          <span className="mask">
+            <Chars text={PERSON.last} className="line line--accent" />
+          </span>
         </h1>
-        <p className="hero__lede" data-intro>
+        <p className="hero__lede">
           AI engineering student at ENSIA and developer at Yantic. I build <b>machine-learning systems</b> and the <b>production software</b> around them: apps that work offline, data that stays private, models that read cities from orbit.
         </p>
-        <div className="hero__cta" data-intro>
+        <div className="hero__cta">
           <TLink href="#work" className="btn btn--solid" data-magnet>
             See the work <Icon name="right" />
           </TLink>
@@ -57,7 +91,6 @@ export default function Hero() {
           </a>
         </div>
       </div>
-
     </section>
   );
 }
