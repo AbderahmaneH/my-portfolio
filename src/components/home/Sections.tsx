@@ -1,6 +1,6 @@
 import Icon from "../Icon";
 import { TLink } from "../Curtain";
-import { Chars, Fill, Words } from "../ui";
+import { Chars, CopyEmail, Fill, Words } from "../ui";
 import SkyWriter from "./SkyWriter";
 import { COURSEWORK, EXPERIENCE, LANGUAGES, PERSON, SKILLS } from "@/content/site";
 
@@ -81,7 +81,7 @@ export function About() {
       </div>
 
       <div className="about__grid">
-        <figure className="portrait" data-m="clip">
+        <figure className="portrait" data-m="mask">
           <img src={PERSON.portrait} alt={`Portrait of ${PERSON.name}`} width={868} height={1085} loading="lazy" />
         </figure>
 
@@ -161,7 +161,7 @@ export function Contact() {
   return (
     <section id="contact" className="contact" data-field="contact" aria-labelledby="contact-title">
       <p className="eyebrow">Get in touch</p>
-      <h2 id="contact-title" className="contact__title" data-m="chars" aria-label="Let's build something that lasts.">
+      <h2 id="contact-title" className="contact__title" data-m="chars" data-drift aria-label="Let's build something that lasts.">
         <Chars text="Let’s build" className="line" />
         <Chars text="something" className="line" />
         <Chars text="that lasts." className="line line--accent" />
@@ -169,10 +169,8 @@ export function Contact() {
       <p className="contact__lede" data-m="rise">
         Open to internships, research collaborations and freelance work. The fastest way to reach me is email.
       </p>
-      <div data-m="rise">
-        <a className="contact__email" href={`mailto:${PERSON.email}`}>
-          {PERSON.email}
-        </a>
+      <div className="contact__mail" data-m="rise">
+        <CopyEmail email={PERSON.email} />
       </div>
       <ul className="contact__links" data-m="stagger">
         <li>

@@ -32,6 +32,7 @@ export const DUR = {
   /** text and element reveals: 600 to 1000 ms */
   reveal: 0.9,
   revealShort: 0.7,
+  revealLong: 1,
   /** particle morphs: 1.2 to 1.8 s */
   morph: 1.6,
   /** magnets and cursor followers settle inside a reveal's length */
@@ -92,6 +93,10 @@ export const CURSOR = {
 
 /** Magnetic buttons: the share of the pointer's distance from centre that they move. */
 export const MAGNET = { x: 0.28, y: 0.36 } as const;
+
+/** Headlines marked data-drift lean toward the pointer: px for the first line at the edge
+    of the screen, each further line a little more, so the lines part like layers. */
+export const DRIFT = { x: 9, y: 4, perLine: 0.6, settle: 1 } as const;
 
 /** The particle field. */
 export const FIELD = {

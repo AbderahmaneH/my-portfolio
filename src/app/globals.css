@@ -29,6 +29,9 @@
   --todo-bg: rgba(243, 195, 163, 0.1);
   --todo-fg: #f3c3a3;
   --grad: linear-gradient(100deg, #b9b0f0 0%, #f3c3a3 45%, #93cbe0 80%, #b9b0f0 100%);
+  /* the two ends of the portrait's grade */
+  --grade-a: #6f63c9;
+  --grade-b: #d98a5f;
   /* the latent field reads these */
   --pa: #b9b0f0;
   --pb: #f3c3a3;
@@ -60,6 +63,8 @@
   --todo-bg: rgba(199, 117, 78, 0.1);
   --todo-fg: #a35a37;
   --grad: linear-gradient(100deg, #5b4fc4 0%, #c7754e 45%, #3e7c93 80%, #5b4fc4 100%);
+  --grade-a: #5b4fc4;
+  --grade-b: #c7754e;
   --pa: #6a5fd0;
   --pb: #cf8a62;
   --pc: #4f8ea6;
@@ -1510,23 +1515,39 @@ a.more__row:hover .more__name {
   height: 100%;
   object-fit: cover;
   object-position: 50% 35%;
-  filter: saturate(0.7) contrast(1.02);
-  transition: filter 1.2s var(--ease);
+  /* the photograph itself is warmed first: this is what takes the cold out of the sky */
+  filter: sepia(0.5) saturate(0.86) contrast(1.04);
 }
+/* the grade: the page's own violet-to-terracotta, laid over the picture like a gel */
 .portrait::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(170deg, var(--accent), var(--accent-3));
+  background: linear-gradient(160deg, var(--grade-a) 0%, var(--grade-b) 100%);
   mix-blend-mode: soft-light;
-  opacity: 0.45;
-  transition: opacity 1.2s var(--ease);
+  opacity: 0.5;
+  transition: opacity var(--t-reveal) var(--ease);
 }
-.portrait:hover img {
-  filter: grayscale(0.1) contrast(1) brightness(1);
+/* ... and the same two colours as a tint: violet falling from the top, terracotta below */
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(175deg, var(--grade-a) 0%, var(--grade-b) 80%);
+  mix-blend-mode: color;
+  opacity: 0.3;
+  pointer-events: none;
+  transition: opacity var(--t-reveal) var(--ease);
 }
-.portrait:hover::after {
-  opacity: 0.15;
+/* under the pointer the grade thins and more of the photograph's own colour comes back */
+@media (hover: hover) {
+  .portrait:hover::after {
+    opacity: 0.25;
+  }
+  .portrait:hover::before {
+    opacity: 0.12;
+  }
 }
 .portrait figcaption {
   position: absolute;
@@ -1711,42 +1732,101 @@ a.more__row:hover .more__name {
 }
 .contact__title .line {
   display: block;
+  will-change: transform;
 }
 .contact__lede {
   color: var(--muted);
   max-width: 48ch;
-  margin-top: 30px;
+  /* the ring passes between the headline and this sentence */
+  margin-top: clamp(44px, 4.4vw, 60px);
   font-size: clamp(1rem, 1.35vw, 1.12rem);
 }
-.copy-email {
+/* the address, large: a click copies it (ui.tsx CopyEmail) */
+.contact__mail {
+  max-width: 100%;
   margin-top: 40px;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 20px 30px;
-  border-radius: 22px;
-  border: 1px solid var(--line-2);
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  transition: border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
+}
+.mail {
+  display: inline-grid;
+  justify-items: center;
+  gap: 14px;
   max-width: 100%;
 }
-.copy-email:hover {
-  border-color: var(--accent);
+.mail__addr {
+  position: relative;
+  font-family: var(--display);
+  font-variation-settings: var(--soft);
+  font-weight: 360;
+  font-size: clamp(1.2rem, 5.5vw, 3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  padding-bottom: 0.14em;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+  transition: color var(--t-hover) var(--ease);
 }
-.copy-email__addr {
-  font-family: var(--mono);
-  font-size: clamp(0.82rem, 2.5vw, 1.3rem);
-  color: var(--accent);
-  word-break: break-all;
+/* a hairline under it, and the gradient that is drawn across on hover and on copy */
+.mail__addr::before,
+.mail__addr::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line-2);
 }
-.copy-email__state {
+.mail__addr::after {
+  height: 2px;
+  background: var(--grad);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-reveal) var(--ease);
+}
+.mail:hover .mail__addr::after,
+.mail:focus-visible .mail__addr::after,
+.mail[data-copied] .mail__addr::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+/* "Click to copy" rolls away and "Copied" rolls in, its tick drawn left to right */
+.mail__hint {
+  display: grid;
+  overflow: hidden;
   font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--dim);
+  line-height: 1.8;
+  color: var(--muted);
+}
+.mail__hint > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform var(--t-reveal) var(--ease);
+}
+.mail__hint-b {
+  color: var(--accent);
+  transform: translateY(110%);
+}
+.mail[data-copied] .mail__hint-a {
+  transform: translateY(-110%);
+}
+.mail[data-copied] .mail__hint-b {
+  transform: none;
+}
+.mail__check {
+  width: 13px;
+  height: 13px;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--t-reveal) var(--ease);
+}
+.mail[data-copied] .mail__check {
+  clip-path: inset(0 0 0 0);
+  transition-delay: 0.18s;
 }
 .contact__links {
   display: flex;
@@ -2789,23 +2869,6 @@ button:focus:not(:focus-visible) {
   color: var(--muted);
   line-height: 1.7;
 }
-.contact__email {
-  display: inline-block;
-  margin-top: 36px;
-  font-family: var(--display);
-  font-variation-settings: var(--soft);
-  font-size: clamp(1.2rem, 3vw, 2rem);
-  color: var(--fg);
-  border-bottom: 1px solid var(--line-2);
-  padding-bottom: 4px;
-  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
-  word-break: break-all;
-}
-.contact__email:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
 /* ==========================================================================
    The lab, the numbers and the sky
    ========================================================================== */
@@ -3811,17 +3874,17 @@ button:focus:not(:focus-visible) {
 /* while a name is in the sky the words step back and let it be read */
 .contact > .eyebrow,
 .contact__title,
-.contact__email {
-  transition: opacity 1s var(--ease), color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
+.contact .mail {
+  transition: opacity var(--t-reveal) var(--ease);
 }
 .contact.is-writing > .eyebrow,
 .contact.is-writing .contact__title,
-.contact.is-writing .contact__email {
+.contact.is-writing .mail {
   opacity: 0.06;
 }
 .contact.is-writing .contact__lede {
   opacity: 0.06 !important;
-  transition: opacity 1s var(--ease);
+  transition: opacity var(--t-reveal) var(--ease);
 }
 
 /* ---------- a sentence read by the scroll ---------- */

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { DUR, EASE, ENTER } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,6 +47,15 @@ export default function Motion() {
         const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%" } });
         tl.fromTo(el, { clipPath: "inset(14% 8% 14% 8% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 18px)", duration: 1.5, ease: "expo.out" });
         if (img) tl.fromTo(img, { scale: 1.22 }, { scale: 1, duration: 1.8, ease: "expo.out" }, 0);
+      });
+
+      // a picture uncovered from the top, settling as it appears
+      gsap.utils.toArray<HTMLElement>("[data-m='mask']").forEach((el) => {
+        const img = el.querySelector("img");
+        const radius = getComputedStyle(el).borderTopLeftRadius || "0px";
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: ENTER.text } });
+        tl.fromTo(el, { clipPath: `inset(0% 0% 100% 0% round ${radius})` }, { clipPath: `inset(0% 0% 0% 0% round ${radius})`, duration: DUR.revealLong, ease: EASE.out, clearProps: "clipPath" });
+        if (img) tl.fromTo(img, { scale: 1.16, yPercent: -5 }, { scale: 1, yPercent: 0, duration: DUR.revealLong, ease: EASE.out }, 0);
       });
 
       gsap.utils.toArray<HTMLElement>("[data-m='grow']").forEach((el) => {

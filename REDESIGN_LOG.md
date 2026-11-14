@@ -196,3 +196,31 @@ The About copy says "the shape at the top of this page is my name ... rebuilt fr
 
 - Companion versus replacement is a taste call; see the morning summary.
 - Playwright does not draw the system arrow, so I have not seen the arrow and the dot side by side. The offsets (14, 22 px for the dot; 40, 46 px for the disc) are reasoned, not eyeballed.
+
+---
+
+## Phase 4: About, Contact, footer
+
+**Plan (written before coding).** Warm the portrait with the page's own two colours and uncover it with a mask; replace the network shape at Contact with a ring that closes around the headline; let the headline's lines lean toward the pointer; make the email a large link that copies itself. Files: `Sections.tsx`, `ui.tsx`, `Pointer.tsx`, `Motion.tsx`, `shapes.ts`, `LatentField.tsx`, `globals.css`. Risk: particles near text.
+
+**What changed**
+
+- **Portrait.** The photograph is warmed (`sepia 0.5`, slightly lower saturation), then graded with the site's violet and terracotta twice: once as a soft-light gel, once as a colour tint that is violet at the top and terracotta below. The blue sky becomes a dusk lavender falling to peach, and skin stays natural. Under the pointer the grade thins. On scroll the picture is uncovered from the top by a clip-path while it settles from 116% to 100% (1 s). Nothing animates `filter`.
+- **Contact ring.** At Contact the points gather into a thin ring with a band of dust, turning slowly, that closes around "Get in touch" and the headline. The sentence, the address and the buttons sit below it, outside. The ring is a tilted circle, and the near half of a tilted ring looks bigger than the far half, so the tilt and the centre are solved for the ellipse as it is actually seen: its top and bottom arcs are the same distance from the text. Typing a name in the "write your name in the sky" field still takes the points over.
+- **Headline answers the pointer.** The three lines lean a few pixels toward the cursor, each line a little more than the one above (9 px at most for the first, at the screen edge). Mouse only.
+- **Email.** `abderahmane.hababela@ensia.edu.dz` is now set large in Fraunces (48 px on desktop, 21 px on a phone). A click copies it: the gradient underline is drawn across, "Click to copy" rolls away and "Copied" rolls in with a tick drawn left to right, and a status message is announced to screen readers. It is still a real `mailto:` link: if the clipboard is unavailable, or with Ctrl / Cmd / Shift-click, it behaves like one.
+- **Globe behind About** moved to the portrait's side of the page, so it no longer sits behind the running text.
+- **Footer.** Not changed. I looked for something it needed and did not find it; the Phase 5 pass covers its spacing and contrast.
+
+**What I checked**
+
+- Clipboard really receives the address at 1440 and 390; the confirmation shows and clears after 2.2 s; the status text is set; the URL does not change.
+- Headline lines carry the expected transforms after a mouse move, and none on touch.
+- Field shows `contact` at the section and `custom:<name>` while a name is typed; the address fades back with the other words while a name is in the sky.
+- No horizontal overflow, console clean.
+- Viewed: contact at 1440 and 390 (three rounds while fitting the ring), About at 1440 and 390, then About at 1440 again after the grade was strengthened.
+
+**Unsure about**
+
+- "The site ends where it began": I read this as the particles gathering again around your closing words, not as the Arabic name reappearing. The footer already carries the name in Arabic. If you wanted the name itself to re-form here, that is a one-line change of shape.
+- The portrait grade is a matter of taste; it is two opacities in `.portrait::before` / `::after`.

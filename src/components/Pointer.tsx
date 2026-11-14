@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { CURSOR, DUR, EASE, MAGNET } from "@/lib/motion";
+import { CURSOR, DRIFT, DUR, EASE, MAGNET } from "@/lib/motion";
 
-/* Everything that answers a mouse: the cursor companion and the magnetic buttons.
+/* Everything that answers a mouse: the cursor companion, the magnetic buttons and the
+   headline that leans toward the pointer.
    One component, mounted once in the layout, so it works on every page.
 
    The cursor is a small dot that travels just behind the pointer. Over anything
@@ -98,6 +99,32 @@ export default function Pointer() {
       p.y((e.clientY - b.top - b.height / 2) * MAGNET.y);
     };
 
+    // --- drift: the lines of a [data-drift] headline lean toward the pointer --------
+    type Line = { x: gsap.QuickToFunc; y: gsap.QuickToFunc };
+    const lines = new WeakMap<HTMLElement, Line[]>();
+    const drift = () => {
+      const nx = (px / window.innerWidth - 0.5) * 2;
+      const ny = (py / window.innerHeight - 0.5) * 2;
+      document.querySelectorAll<HTMLElement>("[data-drift]").forEach((el) => {
+        const b = el.getBoundingClientRect();
+        const near = b.bottom > 0 && b.top < window.innerHeight;
+        let set = lines.get(el);
+        if (!set) {
+          if (!near) return;
+          set = [...el.querySelectorAll<HTMLElement>(".line")].map((line) => ({
+            x: gsap.quickTo(line, "x", { duration: DRIFT.settle, ease: EASE.out }),
+            y: gsap.quickTo(line, "y", { duration: DRIFT.settle, ease: EASE.out }),
+          }));
+          lines.set(el, set);
+        }
+        set.forEach((line, i) => {
+          const k = near ? 1 + i * DRIFT.perLine : 0;
+          line.x(nx * DRIFT.x * k);
+          line.y(ny * DRIFT.y * k);
+        });
+      });
+    };
+
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return hide();
       px = e.clientX;
@@ -106,6 +133,7 @@ export default function Pointer() {
       setState(stateOf(e.target as Element));
       place();
       pull(e);
+      drift();
     };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return hide();

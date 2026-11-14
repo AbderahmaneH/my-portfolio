@@ -190,3 +190,36 @@ export function ambientShape(N: number, r: Rand) {
   }
   return out;
 }
+
+/** The contact section: the points gather into a ring that closes around the headline and
+    leaves its centre clear. It lies flat (in the XZ plane), radius 1, so turning it spins
+    it in its own plane and tilting it opens it into an ellipse. */
+export function ringShape(N: number, r: Rand) {
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const k = r();
+    let a = r() * Math.PI * 2;
+    // three soft clumps travel round the ring, so its turning can be seen
+    if (r() < 0.35) a = Math.floor(r() * 3) * ((Math.PI * 2) / 3) + gauss(r) * 0.5;
+    let rad: number, y: number;
+    if (k < 0.5) {
+      rad = 1 + gauss(r) * 0.008;
+      y = gauss(r) * 0.006;
+    } else if (k < 0.62) {
+      rad = 0.94 + gauss(r) * 0.006;
+      y = gauss(r) * 0.006;
+    } else if (k < 0.92) {
+      // the band of dust the ring travels in
+      rad = 1.02 + gauss(r) * 0.07;
+      y = gauss(r) * 0.03;
+    } else {
+      // strays, well outside
+      rad = 1.25 + r() * 0.6;
+      y = gauss(r) * 0.2;
+    }
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = y;
+    out[i * 3 + 2] = Math.sin(a) * rad;
+  }
+  return out;
+}

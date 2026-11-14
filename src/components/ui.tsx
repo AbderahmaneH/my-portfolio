@@ -3,6 +3,9 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { isTodo } from "@/content/site";
 
+/** how long the "Copied" confirmation stays, ms */
+const COPIED_FOR = 2200;
+
 /** Renders a value, or a clearly marked placeholder when it still reads "TODO: …". */
 export function Fill({ v }: { v: string }) {
   if (!isTodo(v)) return <>{v}</>;
@@ -57,26 +60,46 @@ export function Clock() {
   return <span suppressHydrationWarning>{t || "--:--:--"}</span>;
 }
 
+/** The email address, large. A click copies it and says so; if the clipboard is not
+    available (or the visitor opens it in a new tab) it is still an ordinary mailto link. */
 export function CopyEmail({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), COPIED_FOR);
+    return () => window.clearTimeout(id);
+  }, [copied]);
   return (
-    <button
-      type="button"
-      className="copy-email"
-     
-     
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(email);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1800);
-        } catch {
-          window.location.href = `mailto:${email}`;
-        }
-      }}
-    >
-      <span className="copy-email__addr">{email}</span>
-      <span className="copy-email__state">{copied ? "Copied ✓" : "Click to copy"}</span>
-    </button>
+    <>
+      <a
+        className="mail"
+        href={`mailto:${email}`}
+        data-copied={copied || undefined}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || !navigator.clipboard) return;
+          e.preventDefault();
+          navigator.clipboard.writeText(email).then(
+            () => setCopied(true),
+            () => {
+              window.location.href = `mailto:${email}`;
+            },
+          );
+        }}
+      >
+        <span className="mail__addr">{email}</span>
+        <span className="mail__hint" aria-hidden="true">
+          <span className="mail__hint-a">Click to copy</span>
+          <span className="mail__hint-b">
+            <svg className="mail__check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3 8.5 3.2 3.2L13 5" />
+            </svg>
+            Copied
+          </span>
+        </span>
+      </a>
+      <span className="sr-only" role="status">
+        {copied ? "Email address copied to the clipboard" : ""}
+      </span>
+    </>
   );
 }

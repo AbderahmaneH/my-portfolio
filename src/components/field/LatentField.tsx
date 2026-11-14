@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import * as THREE from "three";
 import { FIELD } from "@/lib/motion";
-import { ambientShape, galaxyShape, globeShape, mulberry, nameShape, networkShape, waveShape } from "./shapes";
+import { ambientShape, galaxyShape, globeShape, mulberry, nameShape, ringShape, waveShape } from "./shapes";
 import { PROJECT_SHAPES } from "./projectShapes";
 
 /* The latent field: one persistent point cloud behind every page. The points are data,
@@ -187,6 +187,9 @@ const LIGHT_ALPHA = 0.8;
 const NAME_UNTIL = 0.35;
 /** a section owns the field once its top passes this far up the viewport */
 const SECTION_LINE = 0.6;
+/** the ring round the contact headline: how much wider than the text, how many px clear of
+    it above and below, how fast it turns */
+const RING = { roomX: 1.6, clear: 26, spin: 0.05, alpha: 0.85 };
 /** the stage must be at least this big (px, each way) for a project shape to be worth drawing */
 const STAGE_MIN = 56;
 /** ... and from this size up its points are drawn at full size */
@@ -383,7 +386,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       galaxy: () => galaxyShape(N, mulberry(41)),
       wave: () => waveShape(N, mulberry(43)),
       globe: () => globeShape(N, mulberry(47)),
-      contact: () => networkShape(N, mulberry(53)),
+      contact: () => ringShape(N, mulberry(53)),
     };
     const shapeOf = (key: string) => {
       let s = shapes.get(key);
@@ -513,9 +516,34 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
         case "wave":
           return { ...POSE, s: hw * 0.95, y: -hh * 0.42, tilt: 0.38, wave: 1, alpha: QUIET, drift: 0.02 };
         case "globe":
-          return { ...POSE, s: m * 0.82, x: wide ? hw * 0.52 : 0, y: wide ? -hh * 0.05 : hh * 0.3, z: -0.5, tilt: -0.38, spin: 0.07, alpha: QUIET, drift: 0.02 };
-        case "contact":
-          return { ...POSE, s: wide ? m * 1.25 : m * 0.95, y: wide ? 0 : hh * 0.12, z: -0.5, sway: 0.5, alpha: QUIET, drift: 0.02 };
+          // on the portrait's side of the page, clear of the running text
+          return { ...POSE, s: m * (wide ? 0.62 : 0.8), x: wide ? -hw * 0.56 : 0, y: wide ? -hh * 0.3 : hh * 0.3, z: -0.5, tilt: -0.38, spin: 0.07, alpha: wide ? QUIET : QUIET * 0.7, drift: 0.02 };
+        case "contact": {
+          // a ring round the headline and the line above it; the sentence and the address
+          // sit just below, outside. Seen at an angle a ring is an ellipse, so the tilt is
+          // chosen to fit the block.
+          let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+          for (const el of document.querySelectorAll("#contact > .eyebrow, .contact__title")) {
+            const k = el.getBoundingClientRect();
+            l = Math.min(l, k.left);
+            t = Math.min(t, k.top);
+            r = Math.max(r, k.right);
+            b = Math.max(b, k.bottom);
+          }
+          const ring = { ...POSE, spin: RING.spin, alpha: RING.alpha, drift: 0.008, cap: 1.6 };
+          if (!isFinite(l)) return { ...ring, s: m * 0.9, tilt: 1 };
+          // R is the ring's radius and half its width on screen; H is half the height it
+          // should appear to have. The near half of a tilted ring looks bigger than the far
+          // half, so the tilt and the centre are solved for the ellipse as it is seen:
+          // top and bottom arcs the same distance above and below the text.
+          const R = Math.min((wl(r - l) / 2) * RING.roomX, hw * 0.98);
+          const H = Math.min(wl((b - t) / 2 + RING.clear), R);
+          const cy = wy((t + b) / 2);
+          let k = Math.sqrt(1 - (H / R) ** 2);
+          const sin = Math.min(1, (H + (cy * R * k) / CAM_Z) / R);
+          k = Math.sqrt(1 - sin * sin);
+          return { ...ring, s: R, x: wx((l + r) / 2), y: cy + (H * R * k) / CAM_Z, tilt: Math.asin(sin) };
+        }
         default: // ambient
           return { ...POSE, s: Math.max(hw, hh) * 1.15, z: -1.2, alpha: 0.5, drift: 0.05 };
       }
