@@ -1,8 +1,38 @@
 # Redesign log
 
-<!-- MORNING-SUMMARY: written last, see the top of the file when the run is finished -->
+## Morning summary
 
-_Run in progress. The morning summary replaces this line when Phase 5 is committed._
+**The run stopped early: the usage limit was reached during Phase 3. Phases 0, 1 and 2 are done, verified and committed on `redesign`. Phases 3, 4 and 5 are not started in code.** Nothing was pushed or deployed. No dependency was added.
+
+### What changed
+
+- **Phase 0 (audit).** Motion-code map, ten ranked weaknesses, the shape list. No site code.
+- **Phase 1 (intro and hero).** The particle field was rebuilt as a generic morph engine (any shape to any shape, interrupted morphs never pop, shapes can follow DOM elements). Intro is 2.2 s from first stroke to settled hero (was about 6 s on a fast machine), skippable by click, key or scroll, a blink on repeat visits. The Arabic name now sits centred in the right half, level with the Latin name. Headline and paragraph reveal line by line. Gap before the work section cut from 291 px to 123 px. New `src/lib/motion.ts` holds the easing family, durations and field constants.
+- **Phase 2 (work).** Eight project shapes; a sticky stage with a `02 / 08` counter and the morphing shape (a column beside the pile from 1240 px, a band above it below that); card scroll logic rewritten on layout arithmetic; work section 22% shorter at 1440.
+
+### Not done
+
+- **Phase 3:** custom cursor, magnets on the CV buttons, hover pass. Only planned (the native cursor would stay visible, with the dot as a companion that grows into "View").
+- **Phase 4:** warm portrait grade, ring behind the contact headline, click-to-copy email. The contact section still shows the old network shape.
+- **Phase 5:** consistency pass, dark mode and 768 px review, throttled-mobile and reduced-motion review, full screenshot set. **Dark mode and 768 px have not been looked at at all** (the budget reserved them for Phase 5), and section titles below the hero still use the old per-letter reveal with blur.
+
+### Unsure about
+
+- The space above the hero headline on desktop is now empty.
+- On a real phone the stage band is about 100 px tall, so the project shape is icon-sized.
+- Frame rate was never measured on a real mid-range phone; only the safeguards are in (pixel-ratio caps, fewer points on low-power devices, point shedding when frames run long).
+- `redesign-screenshots/phase-2/` was still rendering when the run stopped; re-run `node scripts/redesign-shots.mjs phase-2` if the folder is incomplete.
+
+### The three decisions I most want your opinion on
+
+1. **The stage beside the pile.** It makes the "data becomes form" idea visible, but the desktop cards are narrower (about 930 px, covers about 560 px wide instead of 808).
+2. **All eight projects stay in the sticky stack**, rather than a featured stack plus a compact list. I kept them because each has a shape and the two Yantic apps are cards 7 and 8.
+3. **The hero form is still your Arabic name**, now level with the Latin headline, because the About copy describes it as the shape at the top of the page. A different form would need that paragraph changed.
+
+### Also
+
+- `next dev` reports that Next.js 16.4.0 has a known security vulnerability and recommends upgrading. I did not upgrade; a `next-upgrade/16.4.6` branch already exists locally.
+- The brief I followed is `CLAUDE copy.md` (it has the phases and the screenshot budget; `CLAUDE.md` does not).
 
 ---
 
@@ -110,3 +140,32 @@ The About copy says "the shape at the top of this page is my name ... rebuilt fr
 - The space above the headline on desktop is now empty (the name used to float there). I think the two names on one line is the stronger composition, but it is a taste call.
 - Pressing Space to skip also scrolls a page, because that is what Space does. Left as is.
 - Section titles below the hero still use the old per-letter reveal until Phase 5.
+
+---
+
+## Phase 2: Work section
+
+**Plan (written before coding).** Give the particles somewhere to be seen: the cards are opaque and nearly full-width, so a shape "behind" them would be hidden. Add a sticky stage that holds the counter and an empty box, and let the field draw the active project's shape in that box. Keep the sticky 3D stack itself. Files: `Work.tsx`, new `field/projectShapes.ts`, `LatentField.tsx`, `globals.css`. Risks: narrower cards on desktop; sticky maths on small screens.
+
+**What changed**
+
+- **Eight project shapes** (`src/components/field/projectShapes.ts`), each built from weighted lines, arcs and fills so they stay legible small: face mesh, city from orbit, pin in an amphitheatre, shield with keyhole, queue of people, chart with forecast band, signal with a drop-out, isometric crates. The mapping is the table in Phase 0. They are generated while the browser is idle after the intro, so a morph never waits for one.
+- **The stage.** At 1240 px and wider it is a sticky column to the right of the pile: the shape, then `02 / 08`, the project name and a thin progress line. Below 1240 px it is a sticky band above the pile (counter left, shape right) whose height is whatever the viewport can spare once a whole card fits under it; if there is no room (very short screens) there is no stage and the field stays as loose scatter. The counter digits and the name rise out of a mask when they change. The shape takes a little of the project's accent colour.
+- **Cards.** Beside the stage the cards are narrower (about 930 px at 1440 instead of 1313) and shorter (about 320 px instead of 454). On phones the cover is 2:1 and the tech chips are hidden in the pile (they are on the case page), so a whole card always fits under the band. A card now stays crisp until the next one actually reaches it, instead of dimming as soon as the next one enters the screen.
+- **Scroll logic rewritten.** Which card is on top, when a card's text cascades in, and when the 3D arrive / settle-back tweens start and end are now worked out from layout heights rather than from measured boxes. Sticky positioning and the cards' own transforms were skewing ScrollTrigger's measurements: with the stage above the pile, card text could stay invisible on phones. This is also why the counter works with reduced motion.
+- **Length.** Work section 5,125 px to 4,016 px at 1440 (4.5 screens); 5,289 px to 4,552 px at 390.
+
+**What I checked**
+
+- At 1440x900, 1366x650, 1024x768, 768x1024, 390x844 and 390x664: for cards 1, 2, 5 and 8 the counter, the name, the field's shape, the card being flat and fully inside the viewport, and its text being visible. All pass. After the pile the field returns to scatter. Console clean.
+- Viewed: the stack at 1440 and 390 (light), twice (before and after the scroll-logic fix), plus one off-site contact sheet of the eight shapes.
+
+**Decisions I made that you may want to reverse**
+
+- **All eight projects stay in the stack.** The brief offered "featured stack plus compact list" if it felt too long. I kept eight because each now has its own shape, and because the two Yantic production apps are cards 7 and 8: moving them to a compact list would bury the "ships production software" half of your story. The section is 22% shorter anyway.
+- **Narrower cards on desktop** to make room for the stage. The covers are smaller than before (about 560 px wide).
+- **Tech chips hidden on phone cards.**
+
+**Unsure about**
+
+- On a real phone (about 660 px of visible height) the band is about 100 px tall, so the shape is an icon-sized glyph rather than a centrepiece. It reads, but the city is the least clear at that size.

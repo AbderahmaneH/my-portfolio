@@ -117,6 +117,9 @@ for (const size of SIZES) {
           if (!el) return null;
           let top = 0;
           for (let n = el; n; n = n.offsetParent) top += n.offsetTop;
+          // a sticky card is shot at the moment it lands in its slot
+          const cs = getComputedStyle(el);
+          if (cs.position === "sticky") return Math.max(0, Math.round(top - (parseFloat(cs.top) || 0) + 2));
           return Math.max(0, Math.round(top - innerHeight * at));
         },
         stop,

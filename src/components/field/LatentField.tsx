@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import * as THREE from "three";
 import { FIELD } from "@/lib/motion";
 import { ambientShape, galaxyShape, globeShape, mulberry, nameShape, networkShape, waveShape } from "./shapes";
+import { PROJECT_SHAPES } from "./projectShapes";
 
 /* The latent field: one persistent point cloud behind every page. The points are data,
    and they keep reorganising into meaning: the Arabic name, then whatever the section
@@ -33,6 +34,7 @@ const vertex = /* glsl */ `
   uniform float uDrift;
   uniform float uPR;
   uniform float uSize;
+  uniform float uCap;
   uniform float uAlpha;
   uniform vec2 uMouse;
   uniform float uMouseOn;
@@ -92,7 +94,9 @@ const vertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = min(uSize * aSize * uPR * (10.0 / -mv.z) * (1.0 + glow * 0.6 + push * 0.4), 9.0 * uPR);
+    // line drawings want even points; uCap trims the few large ones that give the name its grain
+    float sz = min(aSize, uCap);
+    gl_PointSize = min(uSize * sz * uPR * (10.0 / -mv.z) * (1.0 + glow * 0.6 + push * 0.4), 9.0 * uPR);
 
     vec3 col = aRand < 0.2 ? uCc : (aRand < 0.68 ? uCa : uCb);
     col = mix(col, uTint, uTintAmt * (aRand < 0.68 ? 0.85 : 0.4));
@@ -100,7 +104,7 @@ const vertex = /* glsl */ `
     float tw = 0.82 + 0.18 * sin(uTime * 0.9 + aRand * 60.0);
     // depth fog: points far from the focal plane soften
     tw *= clamp(1.0 - abs(-mv.z - 10.0) * 0.14, 0.4, 1.0);
-    vAlpha = uAlpha * tw * (0.5 + 0.5 * smoothstep(0.4, 1.6, aSize));
+    vAlpha = uAlpha * tw * (0.5 + 0.5 * smoothstep(0.4, 1.6, sz));
   }
 `;
 
@@ -169,8 +173,12 @@ type Pose = {
   alpha: number;
   /** breathing, world units */
   drift: number;
+  /** point size, as a share of the usual: small shapes need finer points to stay crisp */
+  size: number;
+  /** largest point allowed, in the units of the per-point size (most are 0.55 to 1.6, a few up to 4) */
+  cap: number;
 };
-const POSE: Pose = { s: 1, x: 0, y: 0, z: 0, tilt: 0, spin: 0, sway: 0, wave: 0, alpha: 1, drift: 0.012 };
+const POSE: Pose = { s: 1, x: 0, y: 0, z: 0, tilt: 0, spin: 0, sway: 0, wave: 0, alpha: 1, drift: 0.012, size: 1, cap: 4 };
 /** presence of the shapes that sit behind running text */
 const QUIET = 0.36;
 const SWAY_RATE = 0.22;
@@ -179,6 +187,10 @@ const LIGHT_ALPHA = 0.8;
 const NAME_UNTIL = 0.35;
 /** a section owns the field once its top passes this far up the viewport */
 const SECTION_LINE = 0.6;
+/** the stage must be at least this big (px, each way) for a project shape to be worth drawing */
+const STAGE_MIN = 56;
+/** ... and from this size up its points are drawn at full size */
+const STAGE_FULL = 320;
 
 declare global {
   interface Window {
@@ -256,6 +268,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       uDrift: { value: POSE.drift },
       uPR: { value: PR },
       uSize: { value: small ? 2.3 : 2.0 },
+      uCap: { value: POSE.cap },
       uAlpha: { value: 0 },
       uMouse: { value: new THREE.Vector2(99, 99) },
       uMouseOn: { value: 0 },
@@ -374,7 +387,11 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
     };
     const shapeOf = (key: string) => {
       let s = shapes.get(key);
-      if (!s && makers[key]) shapes.set(key, (s = makers[key]()));
+      if (s) return s;
+      const project = key.startsWith("project:") ? PROJECT_SHAPES[key.slice(8)] : undefined;
+      if (project) s = project.make(N, mulberry(61));
+      else if (makers[key]) s = makers[key]();
+      if (s) shapes.set(key, s);
       return s;
     };
 
@@ -429,6 +446,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
     let introDone = !!window.__introDone;
     let flip = false; // false: first name, true: family name
     let sections: HTMLElement[] = [];
+    let stage: HTMLElement | null = null;
     const findSections = () => {
       sections = [...document.querySelectorAll<HTMLElement>("[data-field]")];
       touch();
@@ -446,6 +464,13 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       }
       if (key === "name") return window.scrollY < H * NAME_UNTIL ? (flip ? "nameB" : "nameA") : "ambient";
       if (key === "contact" && customText) return `custom:${customText}`;
+      if (key === "project") {
+        // the work section names the card on top of the stack; its shape needs room on the stage
+        stage = document.querySelector<HTMLElement>(".stage__shape");
+        const slug = stage?.closest<HTMLElement>("[data-project]")?.dataset.project;
+        const b = stage?.getBoundingClientRect();
+        return slug && PROJECT_SHAPES[slug] && b && b.width >= STAGE_MIN && b.height >= STAGE_MIN ? `project:${slug}` : "ambient";
+      }
       return key;
     };
 
@@ -471,6 +496,15 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
         const room = Math.max(80, bottom - top);
         const s = Math.min(hw * 0.86, (wl(room) * 0.34) / Math.max(0.2, nameH));
         return { ...POSE, s, x: 0, y: wy(top + room * 0.56), sway: 0.07, drift: 0.006 };
+      }
+      if (key.startsWith("project:")) {
+        const shape = PROJECT_SHAPES[key.slice(8)];
+        const b = stage?.getBoundingClientRect();
+        if (b && shape) {
+          const box = Math.min(b.width, b.height);
+          return { ...POSE, s: (wl(box) / 2) * 0.94, x: wx(b.left + b.width / 2), y: wy(b.top + b.height / 2), tilt: shape.tilt, sway: shape.sway, alpha: 0.96, drift: 0.005, size: Math.min(1, Math.max(0.5, box / STAGE_FULL)), cap: 1.5 };
+        }
+        return { ...POSE, alpha: 0 };
       }
       if (key.startsWith("custom:")) return { ...POSE, s: Math.min(hw * (wide ? 0.62 : 0.86), (hh * 0.3) / customH), y: hh * (wide ? 0.36 : 0.4), drift: 0.006 };
       switch (key) {
@@ -541,6 +575,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       (aTo.array as Float32Array).set(pts);
       aTo.needsUpdate = true;
       current = key;
+      host.dataset.scene = key; // for the curious, and for the screenshot scripts
       t0 = time;
       pose = poseOf(key);
       applyPose();
@@ -610,15 +645,25 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
 
     // --- tint per page -----------------------------------------------------------------------
     const tint = uniforms.uTint.value;
+    const tintGoal = new THREE.Color().copy(tint);
+    const INK = new THREE.Color("#1c1d33");
     let tintAmt = 0;
+    let tinted = "";
+    const tintWith = (hex: string | undefined, amount: number) => {
+      const id = `${hex}|${amount}|${light}`;
+      if (id === tinted) return;
+      tinted = id;
+      if (!hex) return void (tintAmt = 0);
+      const coming = tintAmt === 0;
+      tintGoal.set(hex);
+      // soft accents disappear on paper: deepen them in the light theme
+      if (light) tintGoal.lerp(INK, 0.38);
+      // nothing to blend from when the tint was off
+      if (coming) tint.copy(tintGoal);
+      tintAmt = amount;
+    };
     const retint = () => {
-      const el = document.querySelector<HTMLElement>("[data-accent]");
-      if (el?.dataset.accent) {
-        tint.set(el.dataset.accent);
-        // soft accents disappear on paper: deepen them in the light theme
-        if (document.documentElement.dataset.theme === "light") tint.lerp(new THREE.Color("#1c1d33"), 0.38);
-        tintAmt = 0.9;
-      } else tintAmt = 0;
+      tinted = "";
       touch();
     };
     retint();
@@ -631,17 +676,30 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       retint();
     };
     window.addEventListener("themechange", onTheme);
+    let warming = 0;
+    const warm = () => {
+      const next = Object.keys(PROJECT_SHAPES).find((slug) => !shapes.has(`project:${slug}`));
+      if (!next || pathRef.current !== "/") return;
+      shapeOf(`project:${next}`);
+      warming = window.setTimeout(warm, 120);
+    };
     const onIntro = () => {
       introDone = true;
       touch();
+      window.clearTimeout(warming);
+      warming = window.setTimeout(warm, 1800);
     };
+    if (introDone) warming = window.setTimeout(warm, 1800);
     window.addEventListener("intro:done", onIntro);
+    // anything that changes what the field should show without a scroll says so
+    window.addEventListener("field:refresh", touch);
 
     // --- loop -------------------------------------------------------------------------------
     let last = performance.now();
     let shown = 0; // fades the field in once there is something to show
     let lean = 0; // the camera only starts following the pointer once the intro has let go
     let slowFrames = 0, frames = 0, shed = 0;
+    let baseSize = uniforms.uSize.value;
     const ease = (rate: number, dt: number) => (reduced ? 1 : Math.min(1, dt * rate));
 
     const frame = () => {
@@ -683,6 +741,8 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
         const a = pose.alpha * (light ? LIGHT_ALPHA : 1) * shown;
         uniforms.uAlpha.value += (a - uniforms.uAlpha.value) * ease(3.5, dt);
         uniforms.uDrift.value += (pose.drift - uniforms.uDrift.value) * ease(2, dt);
+        uniforms.uSize.value += (baseSize * pose.size - uniforms.uSize.value) * ease(3, dt);
+        uniforms.uCap.value += (pose.cap - uniforms.uCap.value) * ease(3, dt);
       }
 
       // the camera leans toward the pointer; on touch it drifts on its own
@@ -694,6 +754,12 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
         camera.position.y += (ty - camera.position.y) * Math.min(1, dt * 1.6);
         camera.lookAt(0, 0, 0);
       }
+      // a case page tints the field with its accent; on the stage each project brings its own
+      if (wasDirty || dirty) {
+        if (current.startsWith("project:")) tintWith(stage?.closest<HTMLElement>("[data-tint]")?.dataset.tint, 0.6);
+        else tintWith(document.querySelector<HTMLElement>("[data-accent]")?.dataset.accent, 0.9);
+      }
+      tint.lerp(tintGoal, ease(3, dt));
       uniforms.uTintAmt.value += (tintAmt - uniforms.uTintAmt.value) * ease(2, dt);
       // pointer influence eases in and out
       const on = !reduced && time - lastMove < 2.5 ? 1 : 0;
@@ -715,7 +781,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
             shed++;
             geo.setDrawRange(0, Math.floor(N * (shed === 1 ? 0.6 : 0.36)));
             starGeo.setDrawRange(0, Math.floor(S * (shed === 1 ? 0.6 : 0.36)));
-            uniforms.uSize.value *= 1.15;
+            baseSize *= 1.15; // fewer points, each a little larger
           }
           frames = slowFrames = 0;
         }
@@ -751,6 +817,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
 
     return () => {
       renderer.setAnimationLoop(null);
+      window.clearTimeout(warming);
       io.disconnect();
       dropHover();
       window.removeEventListener("resize", resize);
@@ -760,6 +827,7 @@ export default function LatentField({ arabicFamily, latinFamily, nameAr, lastAr,
       window.removeEventListener("scroll", touch);
       window.removeEventListener("themechange", onTheme);
       window.removeEventListener("intro:done", onIntro);
+      window.removeEventListener("field:refresh", touch);
       window.removeEventListener("field:write", onWrite);
       document.removeEventListener("visibilitychange", onVis);
       onRoute.current = () => {};
