@@ -169,3 +169,30 @@ The About copy says "the shape at the top of this page is my name ... rebuilt fr
 **Unsure about**
 
 - On a real phone (about 660 px of visible height) the band is about 100 px tall, so the shape is an icon-sized glyph rather than a centrepiece. It reads, but the city is the least clear at that size.
+
+---
+
+## Phase 3: Cursor and micro-interactions
+
+**Plan (written before coding).** One pointer layer mounted in the layout (`Pointer.tsx`) for the cursor and the magnets, so both work on every page; a pass over every `transition` in the stylesheet. Files: new `Pointer.tsx`, `layout.tsx`, `Motion.tsx`, `Header.tsx`, `motion.ts`, `globals.css`. Risk: the brief says the real cursor must never be lost.
+
+**What changed**
+
+- **Cursor.** A small dot follows the pointer with a short lag. Over anything clickable it swells slightly; over a project card (and the "next case" card) it grows into a 68 px disc that says "View"; over text fields it disappears; pressing shrinks it. If the page scrolls under a still pointer it re-checks what is underneath. It does not exist on touch devices or with reduced motion.
+- **The system cursor stays visible.** The dot sits just under the arrow as a companion rather than replacing it. `CURSOR.replaceNative` in `src/lib/motion.ts` switches to the replace-the-cursor style (the dot then sits on the pointer, and the system cursor returns whenever the dot is not being drawn).
+- **Magnets** moved from `Motion.tsx` into the pointer layer, so the header CV button is magnetic on every page as well as the hero buttons and the contact CV button.
+- **Hover pass.** All 41 `transition` declarations that had a bare duration or the default `ease` now use the site easing; colour, border and background hovers run at 200 ms, hovers that travel (icons, nav underline, logo tilt) at 250 ms. Tags warm up under the pointer. Buttons answer a press. "Back to top" arrows nudge.
+- **No more animated layout properties** among interactive elements: the header no longer animates its padding, the menu button crosses with transforms instead of `top`, the skip link slides with a transform, the "Also built" rows move their text instead of their padding.
+- **Bug found and fixed (it predates the redesign).** While a card tilts back under the next one, its lower part sits behind its own wrapper in 3D space, and the empty wrapper swallowed hovers and clicks there. The wrapper no longer takes pointer events.
+- A card now starts settling back only when the next card actually touches it.
+
+**What I checked**
+
+- With a real mouse in Playwright: dot before any movement (hidden), over empty hero (dot), header CV (link state, magnet offset, returns to zero on leaving), "See the work" (link, magnet), a project card ("view", 68 px), scroll away with a still pointer (back to dot). Body cursor stays `auto` throughout.
+- Touch context: cursor `display: none`, class never set; menu bars cross correctly. Reduced motion: no cursor.
+- Viewed: a card with the "View" disc at 1440; the open menu at 390.
+
+**Unsure about**
+
+- Companion versus replacement is a taste call; see the morning summary.
+- Playwright does not draw the system arrow, so I have not seen the arrow and the dot side by side. The offsets (14, 22 px for the dot; 40, 46 px for the disc) are reasoned, not eyeballed.

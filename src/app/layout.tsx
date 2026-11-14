@@ -5,6 +5,7 @@ import Curtain from "@/components/Curtain";
 import Header from "@/components/Header";
 import Aurora from "@/components/Aurora";
 import Preloader from "@/components/Preloader";
+import Pointer from "@/components/Pointer";
 import LatentField from "@/components/field/LatentField";
 import { BASE, PERSON } from "@/content/site";
 import "./globals.css";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <div className="grain" aria-hidden="true" />
         <Curtain />
+        <Pointer />
         <Preloader />
       </body>
     </html>

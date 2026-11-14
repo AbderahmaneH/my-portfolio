@@ -81,30 +81,6 @@ export default function Motion() {
       });
     });
 
-    // primary buttons lean toward the pointer
-    const off: (() => void)[] = [];
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches)
-      document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
-        const x = gsap.quickTo(el, "x", { duration: 0.7, ease: "expo.out" });
-        const y = gsap.quickTo(el, "y", { duration: 0.7, ease: "expo.out" });
-        const move = (e: PointerEvent) => {
-          const b = el.getBoundingClientRect();
-          x((e.clientX - b.left - b.width / 2) * 0.28);
-          y((e.clientY - b.top - b.height / 2) * 0.36);
-        };
-        const leave = () => {
-          x(0);
-          y(0);
-        };
-        el.addEventListener("pointermove", move);
-        el.addEventListener("pointerleave", leave);
-        off.push(() => {
-          el.removeEventListener("pointermove", move);
-          el.removeEventListener("pointerleave", leave);
-          gsap.set(el, { clearProps: "transform" });
-        });
-      });
-
     // late images change the page height; keep the triggers honest
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
@@ -112,7 +88,6 @@ export default function Motion() {
     return () => {
       window.removeEventListener("load", refresh);
       clearTimeout(id);
-      off.forEach((f) => f());
       ctx.revert();
       document.querySelectorAll("[data-m='roll']").forEach((el) => el.classList.remove("is-armed", "is-in"));
     };

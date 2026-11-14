@@ -57,7 +57,7 @@ export default function Header() {
               {l.label}
             </TLink>
           ))}
-          <a className="site-nav__cv" href={PERSON.cv} download>
+          <a className="site-nav__cv" href={PERSON.cv} download data-magnet>
             CV <Icon name="down" />
           </a>
         </nav>

@@ -77,6 +77,22 @@ export const INTRO = {
   skipRate: 1.6,
 } as const;
 
+/** The cursor companion (src/components/Pointer.tsx). */
+export const CURSOR = {
+  /** false: the system cursor stays and the dot keeps it company. true: the dot replaces it. */
+  replaceNative: false,
+  /** how long the dot takes to catch up with the pointer */
+  follow: 0.32,
+  /** where the dot sits relative to the pointer's tip, px: just under the arrow, and
+      further out when it has grown into the "View" disc so the arrow rests on its rim */
+  offset: { dot: [14, 22], view: [40, 46] },
+  /** after a scroll, how long to wait before checking what is under a still pointer */
+  rescan: 0.12,
+} as const;
+
+/** Magnetic buttons: the share of the pointer's distance from centre that they move. */
+export const MAGNET = { x: 0.28, y: 0.36 } as const;
+
 /** The particle field. */
 export const FIELD = {
   morph: DUR.morph,

@@ -15,7 +15,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** a card counts as the one on top once it is within this share of the viewport of where it sticks */
 const LEAD = 0.3;
 /** px before the next card touches it at which a card starts to settle back */
-const COVER_LEAD = 80;
+const COVER_LEAD = 0;
 
 /* Cards stack as you scroll: each one settles on the pile, and the one beneath
    eases back and fades a little, like pages laid on a desk.

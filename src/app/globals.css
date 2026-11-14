@@ -77,6 +77,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.25, 1);
   --t-hover: 0.2s;
+  /* the upper end of a hover: things that travel a little (icons, the cursor growing) */
+  --t-hover-long: 0.25s;
   --t-reveal: 0.9s;
   --t-intro-draw: 0.8s;
   --soft: "SOFT" 100, "opsz" 144;
@@ -168,7 +170,8 @@ ol {
 .skip {
   position: fixed;
   left: 16px;
-  top: -60px;
+  top: 16px;
+  transform: translateY(-80px);
   z-index: 200;
   background: var(--accent);
   color: var(--on-accent);
@@ -176,10 +179,10 @@ ol {
   border-radius: 10px;
   font-family: var(--mono);
   font-size: 13px;
-  transition: top 0.3s var(--ease);
+  transition: transform var(--t-hover-long) var(--ease);
 }
 .skip:focus {
-  top: 16px;
+  transform: none;
 }
 
 /* ---------- atmosphere ---------- */
@@ -286,7 +289,6 @@ main,
   -webkit-backdrop-filter: blur(10px);
   font-size: 0.92rem;
   font-weight: 500;
-  transition: background 0.4s var(--ease), border-color 0.4s var(--ease), color 0.4s var(--ease);
 }
 .btn:hover {
   border-color: var(--accent);
@@ -302,7 +304,7 @@ main,
   color: var(--on-accent);
 }
 .btn .icon {
-  transition: transform 0.5s var(--ease);
+  transition: transform var(--t-hover-long) var(--ease);
 }
 .btn:hover .icon {
   transform: translateX(3px);
@@ -313,10 +315,27 @@ main,
   gap: 8px;
   font-size: 0.92rem;
   color: var(--muted);
-  transition: color 0.3s;
+  transition: color var(--t-hover) var(--ease);
 }
 .arrow-link:hover {
   color: var(--accent);
+}
+.arrow-link .icon {
+  transition: transform var(--t-hover-long) var(--ease);
+}
+.arrow-link:hover .icon {
+  transform: translateY(-3px);
+}
+/* a button answers a press as well as a hover */
+.btn:active,
+.pill-link:active,
+.site-nav__cv:active {
+  scale: 0.97;
+}
+.btn,
+.pill-link,
+.site-nav a.site-nav__cv {
+  transition: background-color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease), scale var(--t-hover) var(--ease);
 }
 .todo {
   font-family: var(--mono);
@@ -346,6 +365,15 @@ main,
   border: 1px solid var(--line-2);
   border-radius: 999px;
   padding: 4px 11px;
+  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease), background-color var(--t-hover) var(--ease);
+}
+/* tags are not links: they warm up under the pointer, nothing more */
+@media (hover: hover) {
+  .chips li:hover {
+    color: var(--fg);
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--line-2));
+    background-color: color-mix(in oklab, var(--accent) 7%, transparent);
+  }
 }
 
 /* ---------- preloader ---------- */
@@ -421,79 +449,79 @@ main,
   line-height: 1.05;
 }
 
-/* ---------- cursor ---------- */
-.cursor-dot,
-.cursor-ring {
+/* ---------- cursor ----------
+   A dot that keeps the pointer company (Pointer.tsx moves .cursor; the states here only
+   scale and recolour). The system cursor stays visible unless .cursor-solo is set. */
+.cursor {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 95;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  display: none;
-}
-html.has-cursor .cursor-dot,
-html.has-cursor .cursor-ring {
-  display: block;
-}
-html.has-cursor,
-html.has-cursor a,
-html.has-cursor button {
-  cursor: none;
-}
-html.cursor-out .cursor-dot,
-html.cursor-out .cursor-ring {
   opacity: 0;
+  transition: opacity var(--t-hover) var(--ease);
+  --s: 0.12;
 }
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
+html.has-cursor .cursor {
+  opacity: 1;
+}
+.cursor__dot {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: var(--accent);
+  transform: scale(calc(var(--s) * var(--press, 1)));
+  transition: transform var(--t-hover-long) var(--ease), opacity var(--t-hover) var(--ease);
 }
-.cursor-ring {
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
+.cursor[data-state="link"] {
+  --s: 0.22;
 }
-.cursor-ring::before {
-  content: "";
+.cursor[data-state="link"] .cursor__dot {
+  opacity: 0.5;
+}
+.cursor[data-state="view"] {
+  --s: 1;
+}
+.cursor[data-state="none"] {
+  --s: 0;
+}
+.cursor.is-down {
+  --press: 0.82;
+}
+.cursor__label {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
-  transition: transform 0.6s var(--ease), background 0.6s var(--ease), border-color 0.6s;
-}
-.cursor-ring.is-hover::before {
-  transform: scale(1.45);
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-}
-.cursor-ring.is-label::before {
-  transform: scale(2.5);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.cursor-ring.is-down::before {
-  transform: scale(0.85);
-}
-.cursor-ring span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  left: 0;
+  top: 0;
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--on-accent);
   opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.3s, transform 0.5s var(--ease);
+  transform: translate(-50%, -50%) scale(0.6);
+  transition: opacity var(--t-hover) var(--ease), transform var(--t-hover-long) var(--ease);
 }
-.cursor-ring.is-label span {
+.cursor[data-state="view"] .cursor__label {
   opacity: 1;
-  transform: scale(1);
+  transform: translate(-50%, -50%) scale(1);
+}
+/* only when the dot replaces the system cursor (CURSOR.replaceNative), and only while
+   the dot is actually on screen: the class is removed the moment it is not */
+html.cursor-solo,
+html.cursor-solo a,
+html.cursor-solo button {
+  cursor: none;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
 }
 
 /* ---------- header ---------- */
@@ -507,8 +535,8 @@ html.cursor-out .cursor-ring {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 18px var(--gutter);
-  transition: background 0.6s var(--ease), border-color 0.6s, padding 0.6s var(--ease);
+  padding: 16px var(--gutter);
+  transition: background-color 0.6s var(--ease), border-color 0.6s var(--ease);
   border-bottom: 1px solid transparent;
 }
 .site-header[data-scrolled] {
@@ -516,8 +544,6 @@ html.cursor-out .cursor-ring {
   backdrop-filter: blur(18px) saturate(130%);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
   border-bottom-color: var(--line);
-  padding-top: 12px;
-  padding-bottom: 12px;
 }
 .mark {
   display: flex;
@@ -536,7 +562,7 @@ html.cursor-out .cursor-ring {
   font-size: 21px;
   line-height: 1;
   padding-bottom: 6px;
-  transition: transform 0.6s var(--ease), background 0.4s;
+  transition: transform var(--t-hover-long) var(--ease), background var(--t-hover) var(--ease);
 }
 .mark:hover .mark__glyph {
   transform: rotate(-6deg);
@@ -563,7 +589,7 @@ html.cursor-out .cursor-ring {
   position: relative;
   color: var(--muted);
   padding: 6px 0;
-  transition: color 0.3s;
+  transition: color var(--t-hover) var(--ease);
 }
 .site-nav a:not(.site-nav__cv)::after {
   content: "";
@@ -575,7 +601,7 @@ html.cursor-out .cursor-ring {
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.5s var(--ease);
+  transition: transform var(--t-hover-long) var(--ease);
 }
 .site-nav a:hover {
   color: var(--fg);
@@ -611,7 +637,7 @@ html.cursor-out .cursor-ring {
   place-items: center;
   color: var(--muted);
   background: var(--glass);
-  transition: color 0.3s, border-color 0.3s, transform 0.6s var(--ease);
+  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease), transform 0.6s var(--ease);
 }
 .theme-btn:hover {
   color: var(--accent);
@@ -639,7 +665,7 @@ html.cursor-out .cursor-ring {
   right: 14px;
   height: 1.5px;
   background: var(--fg);
-  transition: transform 0.5s var(--ease), top 0.5s var(--ease);
+  transition: transform 0.5s var(--ease);
 }
 .menu-btn span:first-child {
   top: 18px;
@@ -647,13 +673,12 @@ html.cursor-out .cursor-ring {
 .menu-btn span:last-child {
   top: 25px;
 }
+/* the two bars meet in the middle and cross */
 .menu-btn[aria-expanded="true"] span:first-child {
-  top: 21.5px;
-  transform: rotate(45deg);
+  transform: translateY(3.5px) rotate(45deg);
 }
 .menu-btn[aria-expanded="true"] span:last-child {
-  top: 21.5px;
-  transform: rotate(-45deg);
+  transform: translateY(-3.5px) rotate(-45deg);
 }
 .menu {
   position: fixed;
@@ -1281,7 +1306,9 @@ html.cursor-out .cursor-ring {
   gap: 4px;
   padding: 18px 0;
   border-top: 1px solid var(--line);
-  transition: padding 0.5s var(--ease);
+}
+.more__row > * {
+  transition: transform var(--t-hover-long) var(--ease), color var(--t-hover) var(--ease);
 }
 .more__row:last-child {
   border-bottom: 1px solid var(--line);
@@ -1294,7 +1321,7 @@ html.cursor-out .cursor-ring {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: color 0.3s;
+  transition: color var(--t-hover) var(--ease);
 }
 .more__name .icon {
   width: 0.8em;
@@ -1309,8 +1336,11 @@ html.cursor-out .cursor-ring {
   font-size: 0.74rem;
   color: var(--dim);
 }
-a.more__row:hover {
-  padding-left: 12px;
+a.more__row:hover > * {
+  transform: translateX(10px);
+}
+a.more__row:hover > .more__stack {
+  transform: none;
 }
 a.more__row:hover .more__name {
   color: var(--accent);
@@ -1441,7 +1471,7 @@ a.more__row:hover .more__name {
   border-radius: 999px;
   border: 1px solid var(--line-2);
   font-size: 0.86rem;
-  transition: border-color 0.3s, color 0.3s;
+  transition: border-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .xp__links a:hover {
   border-color: var(--accent);
@@ -1598,7 +1628,7 @@ a.more__row:hover .more__name {
 .skills__group {
   background: color-mix(in oklab, var(--bg) 88%, transparent);
   padding: 26px 24px;
-  transition: background 0.5s;
+  transition: background var(--t-hover) var(--ease);
 }
 .skills__group:hover {
   background: var(--surface);
@@ -1629,7 +1659,7 @@ a.more__row:hover .more__name {
   padding: 6px 11px;
   border: 1px solid var(--line-2);
   border-radius: 9px;
-  transition: border-color 0.3s, color 0.3s, transform 0.4s var(--ease);
+  transition: border-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease), transform 0.4s var(--ease);
 }
 .skills__group li:hover {
   border-color: var(--accent);
@@ -1699,7 +1729,7 @@ a.more__row:hover .more__name {
   border: 1px solid var(--line-2);
   background: var(--glass);
   backdrop-filter: blur(12px);
-  transition: border-color 0.4s, background 0.4s;
+  transition: border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
   max-width: 100%;
 }
 .copy-email:hover {
@@ -1734,7 +1764,6 @@ a.more__row:hover .more__name {
   border: 1px solid var(--line-2);
   font-size: 0.9rem;
   background: var(--glass);
-  transition: border-color 0.3s, color 0.3s, background 0.3s;
 }
 .pill-link:hover {
   border-color: var(--accent);
@@ -1793,7 +1822,7 @@ a.more__row:hover .more__name {
   gap: 10px;
   font-size: 0.9rem;
   color: var(--muted);
-  transition: color 0.3s;
+  transition: color var(--t-hover) var(--ease);
 }
 .back-link:hover {
   color: var(--accent);
@@ -1970,7 +1999,7 @@ a.more__row:hover .more__name {
   background: var(--bg);
   border: 1px solid var(--line-2);
   color: var(--muted);
-  transition: background 0.7s var(--ease), color 0.7s, border-color 0.7s, box-shadow 0.7s;
+  transition: background 0.7s var(--ease), color 0.7s var(--ease), border-color 0.7s var(--ease), box-shadow 0.7s var(--ease);
 }
 .pipe__step[data-on] .pipe__node {
   background: var(--accent);
@@ -2188,7 +2217,7 @@ a.more__row:hover .more__name {
 
 /* ---------- hero letters answer the pointer ---------- */
 .hero__title .char {
-  transition: transform 0.9s var(--ease), color 0.6s;
+  transition: transform 0.9s var(--ease), color 0.6s var(--ease);
 }
 @media (hover: hover) {
   .hero__title .char:hover {
@@ -2244,7 +2273,7 @@ a.more__row:hover .more__name {
   color: var(--muted);
   opacity: 0;
   transform: translateX(8px);
-  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), color 0.3s;
+  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), color var(--t-hover) var(--ease);
   white-space: nowrap;
 }
 .rail__ix {
@@ -2255,7 +2284,7 @@ a.more__row:hover .more__name {
   height: 6px;
   border-radius: 50%;
   background: var(--line-2);
-  transition: background 0.4s, transform 0.6s var(--ease), height 0.6s var(--ease);
+  transition: background var(--t-hover) var(--ease), transform 0.6s var(--ease), height 0.6s var(--ease);
 }
 .rail__item[data-on] .rail__dot {
   background: var(--accent);
@@ -2418,6 +2447,12 @@ a.more__row:hover .more__name {
 }
 .pcard {
   transform-style: preserve-3d;
+  /* the link tilts back behind this box's own plane, and a box in front swallows the
+     pointer even when it is empty: only the link takes hovers and clicks */
+  pointer-events: none;
+}
+.pcard__link {
+  pointer-events: auto;
 }
 .pcard__body {
   overflow: hidden;
@@ -2556,7 +2591,7 @@ a.more__row:hover .more__name {
   font-size: clamp(2.2rem, 4.4vw, 3.6rem);
   letter-spacing: -0.03em;
   line-height: 1.05;
-  transition: transform 0.8s var(--ease), color 0.5s;
+  transition: transform 0.8s var(--ease), color var(--t-hover) var(--ease);
 }
 .place:hover .place__org {
   transform: translateX(10px);
@@ -2763,7 +2798,7 @@ button:focus:not(:focus-visible) {
   color: var(--fg);
   border-bottom: 1px solid var(--line-2);
   padding-bottom: 4px;
-  transition: color 0.3s, border-color 0.3s;
+  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
   word-break: break-all;
 }
 .contact__email:hover {
@@ -2819,7 +2854,7 @@ button:focus:not(:focus-visible) {
   text-align: left;
   scroll-snap-align: start;
   color: var(--muted);
-  transition: color 0.4s var(--ease), background 0.5s var(--ease);
+  transition: color var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
 }
 .lab__tab + .lab__tab {
   border-left: 1px solid var(--line);
@@ -2912,7 +2947,7 @@ button:focus:not(:focus-visible) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
-  transition: color 0.3s, border-color 0.3s;
+  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
 .demo__pause:hover {
   color: var(--accent);
@@ -2934,7 +2969,7 @@ button:focus:not(:focus-visible) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: color 0.4s;
+  transition: color var(--t-hover) var(--ease);
 }
 .demo__phases li::before {
   content: "";
@@ -2943,7 +2978,7 @@ button:focus:not(:focus-visible) {
   border-radius: 50%;
   background: currentColor;
   opacity: 0.5;
-  transition: transform 0.5s var(--ease), opacity 0.4s;
+  transition: transform 0.5s var(--ease), opacity 0.4s var(--ease);
 }
 .demo__phases li[data-on] {
   color: var(--accent);
@@ -3020,7 +3055,7 @@ button:focus:not(:focus-visible) {
   border-radius: 999px;
   border: 1px solid var(--line-2);
   padding: 2px;
-  transition: background 0.5s var(--ease), border-color 0.5s;
+  transition: background var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
 .switch__track i {
   display: block;
@@ -3028,7 +3063,7 @@ button:focus:not(:focus-visible) {
   height: 16px;
   border-radius: 50%;
   background: var(--dim);
-  transition: transform 0.6s var(--ease), background 0.4s;
+  transition: transform 0.6s var(--ease), background var(--t-hover) var(--ease);
 }
 .switch[aria-checked="true"] .switch__track {
   background: var(--accent);
@@ -3046,7 +3081,7 @@ button:focus:not(:focus-visible) {
   border: 1px solid var(--line-2);
   color: var(--muted);
   white-space: nowrap;
-  transition: color 0.3s, border-color 0.3s, background 0.3s, transform 0.5s var(--ease);
+  transition: color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease), transform 0.5s var(--ease);
 }
 .chipbtn:hover {
   color: var(--accent);
@@ -3071,7 +3106,7 @@ button:focus:not(:focus-visible) {
   font-family: var(--mono);
   font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
-  transition: color 0.6s;
+  transition: color 0.6s var(--ease);
 }
 .readout [data-hot] dd {
   color: var(--accent);
@@ -3196,7 +3231,7 @@ button:focus:not(:focus-visible) {
   padding: 7px 14px;
   border-radius: 999px;
   color: var(--muted);
-  transition: background 0.5s var(--ease), color 0.3s;
+  transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .inj__modes button[aria-pressed="true"] {
   background: var(--accent);
@@ -3234,7 +3269,7 @@ button:focus:not(:focus-visible) {
   border-bottom: 1px solid var(--line-2);
   border-radius: 0;
   padding: 6px 0;
-  transition: border-color 0.3s;
+  transition: border-color var(--t-hover) var(--ease);
 }
 .inj__form input:focus {
   outline: none;
@@ -3278,7 +3313,7 @@ button:focus:not(:focus-visible) {
   font-weight: 500;
   color: var(--fg);
   border-radius: 4px;
-  transition: background 0.5s, color 0.5s;
+  transition: background var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .inj__code b[data-op] {
   color: var(--accent-2);
@@ -3288,7 +3323,7 @@ button:focus:not(:focus-visible) {
 .inj__guard {
   color: var(--accent-3);
   border-radius: 4px;
-  transition: background 0.5s;
+  transition: background var(--t-hover) var(--ease);
 }
 .inj__guard[data-tripped] {
   background: color-mix(in oklab, var(--accent-3) 18%, transparent);
@@ -3305,7 +3340,7 @@ button:focus:not(:focus-visible) {
   border-radius: 10px;
   border: 1px solid var(--line);
   color: var(--muted);
-  transition: border-color 0.4s, background 0.4s, opacity 0.4s, color 0.4s, transform 0.6s var(--ease);
+  transition: border-color var(--t-hover) var(--ease), background var(--t-hover) var(--ease), opacity 0.4s var(--ease), color var(--t-hover) var(--ease), transform 0.6s var(--ease);
 }
 .inj__docs li[data-state="scan"] {
   border-color: var(--accent);
@@ -3328,7 +3363,7 @@ button:focus:not(:focus-visible) {
   min-height: 3.9em;
   font-family: var(--text);
   font-size: 0.9rem;
-  transition: border-color 0.5s, color 0.5s;
+  transition: border-color var(--t-hover) var(--ease), color var(--t-hover) var(--ease);
 }
 .inj__res b {
   font-family: var(--mono);
@@ -3368,7 +3403,7 @@ button:focus:not(:focus-visible) {
   border-radius: 16px;
   border: 1px solid var(--line);
   background: var(--surface);
-  transition: opacity 0.6s var(--ease), border-color 0.6s;
+  transition: opacity 0.6s var(--ease), border-color 0.6s var(--ease);
 }
 .oq__col header {
   display: flex;
@@ -3402,7 +3437,7 @@ button:focus:not(:focus-visible) {
   letter-spacing: 0;
   text-transform: none;
   color: var(--accent-2);
-  transition: color 0.5s;
+  transition: color var(--t-hover) var(--ease);
 }
 .oq[data-online] .oq__signal {
   color: var(--accent-3);
@@ -3418,7 +3453,7 @@ button:focus:not(:focus-visible) {
   border-radius: 1px;
   background: currentColor;
   opacity: 0.25;
-  transition: opacity 0.4s;
+  transition: opacity 0.4s var(--ease);
 }
 .oq__bars i:nth-child(1) {
   height: 3px;
@@ -3462,7 +3497,7 @@ button:focus:not(:focus-visible) {
   font-style: normal;
   font-size: 0.66rem;
   color: var(--accent-2);
-  transition: color 0.5s;
+  transition: color var(--t-hover) var(--ease);
 }
 .oq__rows li[data-state="synced"] i {
   color: var(--accent-3);
@@ -3476,7 +3511,7 @@ button:focus:not(:focus-visible) {
   justify-content: flex-start;
   border-style: dashed;
   border-color: var(--line-2);
-  transition: transform 0.7s var(--ease), opacity 0.7s var(--ease), border-color 0.4s;
+  transition: transform 0.7s var(--ease), opacity 0.7s var(--ease), border-color var(--t-hover) var(--ease);
 }
 .oq__queue li span {
   font-family: var(--mono);
@@ -3621,7 +3656,7 @@ button:focus:not(:focus-visible) {
   letter-spacing: -0.045em;
   line-height: 1.15;
   font-variant-numeric: lining-nums tabular-nums;
-  transition: color 0.5s;
+  transition: color var(--t-hover) var(--ease);
 }
 .figure:hover .figure__value {
   color: var(--accent);
@@ -3717,7 +3752,7 @@ button:focus:not(:focus-visible) {
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--line-2);
-  transition: border-color 0.4s;
+  transition: border-color var(--t-hover) var(--ease);
 }
 .sky__field:focus-within {
   border-color: var(--accent);
@@ -3751,7 +3786,7 @@ button:focus:not(:focus-visible) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dim);
-  transition: color 0.3s;
+  transition: color var(--t-hover) var(--ease);
 }
 .sky button:hover {
   color: var(--accent);
@@ -3777,7 +3812,7 @@ button:focus:not(:focus-visible) {
 .contact > .eyebrow,
 .contact__title,
 .contact__email {
-  transition: opacity 1s var(--ease), color 0.3s, border-color 0.3s;
+  transition: opacity 1s var(--ease), color var(--t-hover) var(--ease), border-color var(--t-hover) var(--ease);
 }
 .contact.is-writing > .eyebrow,
 .contact.is-writing .contact__title,
