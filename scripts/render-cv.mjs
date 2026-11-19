@@ -1,25 +1,104 @@
-// Builds the CV from src/content/site.ts and prints it to public/Abderrahmane-Hababela-CV.pdf
-// with a local headless Chrome/Edge. Run: npm run cv
+// Builds the CV and prints it to public/Abderrahmane-Hababela-CV.pdf with a local headless
+// Chrome/Edge. Run: npm run cv
+//
+// One A4 page, on purpose. Contact details, education, skills and languages come from
+// src/content/site.ts; the wording of the CV itself lives here, because a CV is written
+// shorter and more factual than the site. Projects are ordered data and ML first.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { PERSON, EXPERIENCE, PROJECTS, MORE, SKILLS, COURSEWORK, LANGUAGES } = await import(pathToFileURL(join(root, "src/content/site.ts")).href);
+const { PERSON, PROJECTS, LANGUAGES } = await import(pathToFileURL(join(root, "src/content/site.ts")).href);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const v = (s) => (String(s).startsWith("TODO:") ? `<mark>${esc(String(s).replace(/^TODO:\s*/, ""))}</mark>` : esc(s));
 const host = (u) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
-const todo = (s) => String(s).startsWith("TODO:");
+const repo = (slug) => PROJECTS.find((p) => p.slug === slug)?.links?.[0]?.href;
 
-// on the CV, Yantic's products live under the Yantic role
-// on the CV Yantic stays short: two lines, not the centre of the page
-const YANTIC_CV = [
-  "Co-develop Yantic Pro, the company's offline-first Flutter app for security installers (Supabase, PostgreSQL row-level security, Edge Functions, push notifications).",
-  "On SmartStock, the company's ERP: built the print/export engine (PDF and Excel, Arabic included) and encrypted daily backups.",
+/* ---------------------------------------------------------------- content */
+
+const PROFILE =
+  "AI engineering student at ENSIA and software developer at Yantic. I take data from raw to useful: collecting and cleaning it, building pipelines and features, training and evaluating models, and shipping the software around them.";
+
+const EXPERIENCE = [
+  {
+    org: "Yantic Technology",
+    role: "Software Developer",
+    when: "Jul 2026 – present",
+    where: "Algiers",
+    points: [
+      "Co-develop <b>Yantic Pro</b>, the company's offline-first Flutter app for security installers: a local cache and an ordered write queue that syncs on reconnect, PostgreSQL row-level security, push notifications raised by database triggers.",
+      "On <b>SmartStock</b>, the company's ERP: built the single export engine that streams any table or business document to PDF and Excel (Arabic included), and daily AES-256-GCM encrypted backups with rolling retention and an off-machine copy.",
+    ],
+  },
+  {
+    org: "Sonatrach, RIZ Arzew",
+    role: "IT Intern",
+    when: "Sep – Oct 2026",
+    where: "Arzew",
+    points: ["IT service of the industrial-zone directorate: user support, workstation preparation, and account and access-rights management. Rated « Très bien » by my supervisor."],
+  },
 ];
-const projects = PROJECTS.filter((p) => !["yantic-pro", "smartstock"].includes(p.slug));
+
+const PROJECTS_CV = [
+  {
+    name: "Urban Sprawl in Four Algerian Cities",
+    tag: "Remote sensing · co-author, team of 4",
+    year: "2026",
+    link: repo("urban"),
+    points: [
+      "Landsat pipeline on Google Earth Engine for Algiers, Oran, Sétif and Ghardaïa at four epochs (2000–2024): cloud-filtered composites, spectral indices (NDBI, NDVI, SWIR, thermal), GHSL built-up labels.",
+      "One global XGBoost classifier trained on <b>1.49 M labelled pixels</b>: <b>88.6% test accuracy</b>, F1 0.89. Maps cleaned by morphological filtering and temporal persistence, then turned into growth and fragmentation metrics.",
+    ],
+    stack: "Python · Earth Engine · XGBoost · Pandas",
+  },
+  {
+    name: "FPL Assistant",
+    tag: "Sports analytics · data and models",
+    year: "2026",
+    link: PROJECTS.find((p) => p.slug === "fpl")?.links?.[0]?.href,
+    points: [
+      "Built the data pipeline: <b>nine seasons</b> of Fantasy Premier League history merged with FBref statistics into one player-by-gameweek table.",
+      "Trained and tuned the tree ensembles (Random Forest, XGBoost, LightGBM) that forecast every player's points; a linear program turns the forecasts into a squad.",
+    ],
+    stack: "Python · LightGBM · XGBoost · PuLP",
+  },
+  {
+    name: "Amphi Locator",
+    tag: "Indoor positioning · built the data collection",
+    year: "2026",
+    link: "https://github.com/AbderahmaneH/mldatagathering",
+    points: [
+      "Built the web tool the team used to collect a labelled dataset in ENSIA's amphitheatres (GPS fix and accuracy, room or outside, Wi-Fi RSSI from four access points), the data behind a model that places a phone in one of eight stacked amphitheatres, with GPS-noise handling and outside detection.",
+    ],
+    stack: "JavaScript · Geolocation · Python",
+  },
+  {
+    name: "Private Faces",
+    tag: "Federated learning · team of 5",
+    year: "2026",
+    link: repo("federated"),
+    points: ["Face recognition trained across devices without ever centralising a photo: FaceNet backbone, positive-only local loss, weighted FedAvg and a spreadout regulariser that keeps identities apart."],
+    stack: "PyTorch · Flower",
+  },
+];
+
+const ALSO = [
+  { name: "QNow", what: "Flutter queue app with live waiting lists; main contributor in a team of four.", stack: "Flutter · Supabase · FCM", link: repo("qnow") },
+  { name: "No SQL, But Injection", what: "Python scanner that finds NoSQL injections, with a MongoDB testbed.", stack: "Python · Node.js · MongoDB", link: repo("nosql") },
+];
+
+const SKILLS = [
+  { group: "Data & ML", items: ["Python", "Pandas", "scikit-learn", "XGBoost", "LightGBM", "PyTorch", "Flower", "Google Earth Engine", "Time series (ARIMA)", "Jupyter"] },
+  { group: "Databases", items: ["SQL", "PostgreSQL", "SQLite", "MongoDB", "Supabase", "Prisma"] },
+  { group: "Software", items: ["TypeScript", "Node.js", "NestJS", "Next.js", "Flutter / Dart", "C / C++", "R"] },
+  { group: "Tools", items: ["Git", "Docker", "Linux", "LaTeX"] },
+];
+
+const COURSEWORK = ["Machine Learning", "Data Mining", "Time Series Analysis", "Operational Research", "Relational Algebra", "Network Security"];
+
+/* ---------------------------------------------------------------- layout */
 
 const icon = {
   mail: '<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>',
@@ -29,146 +108,136 @@ const icon = {
   in: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
   web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 };
-const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg>`;
+const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg>`;
 const h2 = (t) => `<h2>${esc(t)}</h2>`;
+const link = (href, text) => `<a href="${href}">${esc(text ?? host(href))}</a>`;
 
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
-<title>${PERSON.name} — CV</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Reem+Kufi:wght@600;700&display=block" rel="stylesheet" />
+<title>${esc(PERSON.name)}, CV</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Reem+Kufi:wght@600&display=block" rel="stylesheet" />
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --ink:#1C1D33; --muted:#575970; --dim:#8E8FA6; --acc:#5B4FC4; --acc2:#B86A45; --line:#E4E0EA; --soft:#F4F1F8; --soft2:#E7E2F0; }
+:root { --ink:#1C1D33; --muted:#53556C; --dim:#6E7088; --acc:#5B4FC4; --acc2:#A35A37; --line:#E3DFEA; --soft:#F5F2F8; }
 html, body { width: 210mm; }
-body { font-family: "Geist", sans-serif; font-size: 8.7pt; line-height: 1.42; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Geist", sans-serif; font-size: 8.5pt; line-height: 1.42; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 a { color: inherit; text-decoration: none; }
-mark { background: #F6ECDF; color: #8A5C38; border: 1px dashed #C9A27E; border-radius: 3px; padding: 0 4px; font-family: "Geist Mono", monospace; font-size: .85em; }
-h2 { font-family: "Geist Mono", monospace; font-weight: 500; font-size: 6.9pt; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); margin-bottom: 2.4mm; display: flex; align-items: center; gap: 2.5mm; }
-main h2::after, .wide h2::after { content: ""; flex: 1; height: .6pt; background: var(--line); }
+b { font-weight: 600; }
+.page { width: 210mm; height: 297mm; padding: 12mm 12.5mm 10mm; display: flex; flex-direction: column; overflow: hidden; }
 
-/* page one: sidebar + main, exactly one A4 sheet */
-.sheet { display: grid; grid-template-columns: 63mm 1fr; height: 297mm; overflow: hidden; }
-aside { background: var(--soft); padding: 13mm 7mm 10mm 9mm; display: flex; flex-direction: column; gap: 5.6mm; }
-.photo { width: 100%; aspect-ratio: 1 / 1.05; border-radius: 4mm; overflow: hidden; background: var(--soft2); }
-.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
-.contact li { list-style: none; display: grid; grid-template-columns: 4.2mm 1fr; gap: 2mm; align-items: start; font-size: 7.9pt; margin-bottom: 1.3mm; word-break: break-word; }
-.contact svg { width: 3.5mm; height: 3.5mm; color: var(--acc); margin-top: .25mm; }
-.edu { margin-bottom: 2.6mm; }
-.edu b { display: block; font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 540; font-size: 9pt; line-height: 1.25; }
-.edu span { display: block; font-size: 7.8pt; color: var(--muted); }
-.edu small { display: block; font-family: "Geist Mono", monospace; font-size: 6.9pt; color: var(--acc2); margin-top: .5mm; }
-.sk { margin-bottom: 2.2mm; }
-.sk b { display: block; font-size: 7.5pt; font-weight: 600; margin-bottom: .6mm; }
-.sk p { font-size: 7.6pt; color: var(--muted); line-height: 1.45; }
-.langs li { list-style: none; display: flex; justify-content: space-between; font-size: 7.9pt; padding: .7mm 0; border-bottom: .5pt solid var(--soft2); }
+/* header */
+header { display: grid; grid-template-columns: 25mm 1fr; gap: 6mm; align-items: center; }
+.photo { width: 25mm; height: 25mm; border-radius: 3mm; overflow: hidden; background: var(--soft); }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.name { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100, "opsz" 144; font-weight: 420; font-size: 25pt; line-height: 1; letter-spacing: -.025em; display: flex; align-items: baseline; gap: 3.5mm; flex-wrap: wrap; }
+.name em { font-weight: 320; color: var(--acc); }
+.name .ar { font-family: "Reem Kufi", sans-serif; font-style: normal; font-weight: 600; font-size: 11pt; letter-spacing: 0; color: var(--acc); word-spacing: .3em; }
+.role { margin-top: 1.6mm; font-size: 9.6pt; font-weight: 500; color: var(--muted); }
+.contact { margin-top: 2.6mm; display: flex; flex-wrap: wrap; gap: 1.2mm 4.2mm; font-size: 7.7pt; }
+.contact span { display: inline-flex; align-items: center; gap: 1.3mm; white-space: nowrap; }
+.contact svg { width: 3.1mm; height: 3.1mm; color: var(--acc); flex: none; }
+.profile { margin-top: 5.5mm; font-size: 9pt; line-height: 1.5; color: #2A2B45; padding: 2.6mm 0 2.6mm 3.6mm; border-left: 1.3pt solid var(--acc); }
+
+/* body */
+.cols { margin-top: 5.5mm; flex: 1; display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; }
+h2 { font-family: "Geist Mono", monospace; font-weight: 500; font-size: 6.9pt; letter-spacing: .18em; text-transform: uppercase; color: var(--acc); margin-bottom: 2.4mm; display: flex; align-items: center; gap: 2.4mm; }
+h2::after { content: ""; flex: 1; height: .6pt; background: var(--line); }
+section + section { margin-top: 5mm; }
+
+.item { break-inside: avoid; }
+.item + .item { margin-top: 3.4mm; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+.what { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 560; font-size: 10.4pt; line-height: 1.2; }
+.what em { font-family: "Geist", sans-serif; font-style: normal; font-weight: 500; font-size: 8.3pt; color: var(--muted); }
+.when { font-family: "Geist Mono", monospace; font-size: 6.9pt; color: var(--muted); white-space: nowrap; }
+.tag { font-size: 7.4pt; color: var(--acc2); margin-top: .3mm; }
+.tag a { color: var(--acc); }
+.item ul { margin-top: 1.1mm; padding-left: 3.3mm; }
+.item li { margin-top: .6mm; }
+.item li::marker { color: var(--acc); }
+.stack { font-family: "Geist Mono", monospace; font-size: 6.7pt; color: var(--dim); }
+.when a, .go { color: var(--acc); font-family: "Geist Mono", monospace; font-size: 6.7pt; font-weight: 400; }
+.also li { list-style: none; display: grid; grid-template-columns: 30mm 1fr; gap: 3mm; padding: 1.1mm 0; border-top: .6pt solid var(--line); }
+.also li:last-child { border-bottom: .6pt solid var(--line); }
+.also b { font-weight: 600; }
+.also small { font-family: "Geist Mono", monospace; font-size: 6.7pt; color: var(--dim); }
+
+aside { font-size: 8pt; }
+.edu + .edu { margin-top: 2.6mm; }
+.edu b { display: block; font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 560; font-size: 9.2pt; line-height: 1.25; }
+.edu span { display: block; color: var(--muted); font-size: 7.8pt; }
+.edu small { display: block; font-family: "Geist Mono", monospace; font-size: 6.8pt; color: var(--acc2); margin-top: .4mm; }
+.course { margin-top: 2.6mm; color: var(--muted); font-size: 7.6pt; line-height: 1.5; }
+.course b { color: var(--ink); font-weight: 600; }
+.sk + .sk { margin-top: 2.2mm; }
+.sk b { display: block; font-size: 7.6pt; margin-bottom: .4mm; }
+.sk p { color: var(--muted); font-size: 7.6pt; line-height: 1.5; }
+.langs li { list-style: none; display: flex; justify-content: space-between; padding: .9mm 0; border-bottom: .5pt solid var(--line); }
 .langs li span { color: var(--muted); font-size: 7.4pt; }
 
-main { padding: 13mm 11mm 10mm 10mm; }
-.name { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100, "opsz" 144; font-weight: 400; font-size: 29pt; line-height: .95; letter-spacing: -.03em; }
-.name em { font-weight: 320; color: var(--acc); }
-.ar { font-family: "Reem Kufi", sans-serif; font-weight: 600; color: var(--acc); font-size: 12.5pt; margin-top: 2mm; word-spacing: .35em; }
-.role { margin-top: 1.6mm; font-size: 9.6pt; font-weight: 500; color: var(--muted); }
-.lede { margin: 4.5mm 0 5.5mm; font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-size: 10pt; line-height: 1.45; color: #2A2B45; padding-left: 3.5mm; border-left: 1.4pt solid var(--acc); }
-.lede em { color: var(--acc); }
-
-.job { padding: 0 0 3.2mm; break-inside: avoid; }
-.job + .job { padding-top: 3.2mm; border-top: .6pt solid var(--line); }
-.job__top { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
-.job__org { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 540; font-size: 11.5pt; }
-.job__org em { font-family: "Geist", sans-serif; font-style: normal; font-weight: 500; font-size: 8.8pt; }
-.job__when { font-family: "Geist Mono", monospace; font-size: 7pt; color: var(--muted); white-space: nowrap; }
-.job__note { font-size: 7.4pt; color: var(--dim); margin-top: .4mm; }
-.job ul { margin-top: 1.5mm; padding-left: 3.4mm; }
-.job li { margin-top: .7mm; }
-.job li::marker { color: var(--acc); }
-.tags { display: flex; flex-wrap: wrap; gap: 1mm; margin-top: 1.8mm; }
-.tags span { font-family: "Geist Mono", monospace; font-size: 6.5pt; color: var(--muted); border: .5pt solid var(--line); border-radius: 99px; padding: .2mm 1.9mm; }
-
-/* page two: full width */
-.wide { padding: 13mm 12mm 12mm; break-before: page; }
-.projects { display: grid; grid-template-columns: 1fr 1fr; gap: 3.6mm; }
-.pj { border: .6pt solid var(--line); border-radius: 3mm; padding: 3.4mm 4mm; break-inside: avoid; }
-.pj__top { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
-.pj__name { font-family: "Fraunces", serif; font-variation-settings: "SOFT" 100; font-weight: 540; font-size: 11pt; }
-.pj__year { font-family: "Geist Mono", monospace; font-size: 6.9pt; color: var(--muted); white-space: nowrap; }
-.pj__meta { font-size: 7.5pt; color: var(--acc2); margin-top: .4mm; }
-.pj p { margin-top: 1.5mm; font-size: 8.3pt; }
-.pj__foot { margin-top: 1.8mm; display: flex; justify-content: space-between; gap: 3mm; font-family: "Geist Mono", monospace; font-size: 6.7pt; color: var(--muted); }
-.pj__foot a { color: var(--acc); white-space: nowrap; }
-.more { margin-top: 6mm; }
-.more li { list-style: none; display: grid; grid-template-columns: 40mm 1fr auto; gap: 4mm; padding: 1.7mm 0; border-bottom: .6pt solid var(--line); font-size: 8.3pt; }
-.more li b { font-weight: 600; }
-.more li span:last-child { font-family: "Geist Mono", monospace; font-size: 6.9pt; color: var(--muted); }
-.foot { margin-top: 7mm; display: flex; justify-content: space-between; font-family: "Geist Mono", monospace; font-size: 6.7pt; color: var(--dim); }
-.foot .arf { font-family: "Reem Kufi", sans-serif; font-size: 8pt; color: var(--acc); word-spacing: .35em; }
+footer { margin-top: auto; padding-top: 3mm; display: flex; justify-content: space-between; font-family: "Geist Mono", monospace; font-size: 6.5pt; color: var(--dim); }
 </style></head>
-<body>
-<div class="sheet">
-  <aside>
+<body><div class="page">
+  <header>
     <div class="photo"><img src="../../public${PERSON.portrait}" alt="" /></div>
     <div>
-      ${h2("Contact")}
-      <ul class="contact">
-        <li>${ic("mail")}<a href="mailto:${PERSON.email}">${esc(PERSON.email)}</a></li>
-        <li>${ic("phone")}<span>${esc(PERSON.phone)}</span></li>
-        <li>${ic("pin")}<span>${esc(PERSON.location)}</span></li>
-        <li>${ic("gh")}<a href="${PERSON.github}">${esc(host(PERSON.github))}</a></li>
-        <li>${ic("in")}<a href="${PERSON.linkedin}">${esc(host(PERSON.linkedin))}</a></li>
-        <li>${ic("web")}${todo(PERSON.site) ? v(PERSON.site) : `<a href="${PERSON.site}">${esc(host(PERSON.site))}</a>`}</li>
-      </ul>
+      <h1 class="name"><span>${esc(PERSON.first)} <em>${esc(PERSON.last)}</em></span><span class="ar" lang="ar" dir="rtl">${esc(PERSON.fullAr)}</span></h1>
+      <p class="role">AI Engineering Student · Machine Learning &amp; Data · Software Developer</p>
+      <p class="contact">
+        <span>${ic("mail")}${link(`mailto:${PERSON.email}`, PERSON.email)}</span>
+        <span>${ic("phone")}${esc(PERSON.phone)}</span>
+        <span>${ic("pin")}${esc(PERSON.location)}</span>
+        <span>${ic("web")}${link(PERSON.site, "abderahmaneh.github.io/my-portfolio")}</span>
+        <span>${ic("gh")}${link(PERSON.github)}</span>
+        <span>${ic("in")}${link(PERSON.linkedin)}</span>
+      </p>
     </div>
-    <div>
-      ${h2("Education")}
-      <div class="edu"><b>ENSIA, Higher School of Artificial Intelligence</b><span>State Engineer degree in AI · Algiers</span><small>2023 – 2028</small></div>
-      <div class="edu"><b>Lycée Mohamed Abdou</b><span>Baccalaureate in Mathematics, with distinction (Très Bien) · Miliana</span><small>2023</small></div>
-    </div>
-    <div>
-      ${h2("Skills")}
-      ${SKILLS.map((g) => `<div class="sk"><b>${esc(g.group[0].toUpperCase() + g.group.slice(1))}</b><p>${esc(g.items.join(" · "))}</p></div>`).join("")}
-    </div>
-    <div>
-      ${h2("Languages")}
-      <ul class="langs">${LANGUAGES.map((l) => `<li>${esc(l.name)}<span>${esc(l.level)}</span></li>`).join("")}</ul>
-    </div>
-  </aside>
+  </header>
+  <p class="profile">${esc(PROFILE)}</p>
 
-  <main>
-    <h1 class="name">${esc(PERSON.first)} <em>${esc(PERSON.last)}</em></h1>
-    <p class="ar" dir="rtl" style="text-align:left">${esc(PERSON.fullAr)}</p>
-    <p class="role">AI Engineering Student · ENSIA, Higher School of Artificial Intelligence</p>
-    <p class="lede">Artificial-intelligence engineering student at ENSIA. My work spans <em>federated learning</em>, remote sensing, indoor positioning and web security, with a bias for systems that <em>respect privacy</em> and hold up on messy, real-world data, and for shipping them as software people can use.</p>
-    <section>
-      ${h2("Projects")}
-      ${projects.map((p) => `<div class="job">
-        <div class="job__top"><div class="job__org">${esc(p.name)} <em>· ${esc(p.role)}</em></div><div class="job__when">${esc(p.year)}</div></div>
-        <div class="job__note">${esc(p.team)} · ${esc(p.stack.slice(0, 4).join(", "))}${p.links[0] ? ` · <a href="${p.links[0].href}" style="color:var(--acc)">${esc(p.links[0].label)} ↗</a>` : ""}</div>
-        <ul>${p.cv.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
-      </div>`).join("")}
-    </section>
-  </main>
-</div>
+  <div class="cols">
+    <main>
+      <section>
+        ${h2("Experience")}
+        ${EXPERIENCE.map((e) => `<div class="item">
+          <div class="top"><div class="what">${esc(e.org)} <em>· ${esc(e.role)}</em></div><div class="when">${esc(e.when)} · ${esc(e.where)}</div></div>
+          <ul>${e.points.map((p) => `<li>${p}</li>`).join("")}</ul>
+        </div>`).join("")}
+      </section>
+      <section>
+        ${h2("Projects")}
+        ${PROJECTS_CV.map((p) => `<div class="item">
+          <div class="top"><div class="what">${esc(p.name)}</div><div class="when">${p.link ? `${link(p.link, p.link.includes("github.com") ? "code ↗" : "live ↗")} · ` : ""}${esc(p.year)}</div></div>
+          <div class="tag">${esc(p.tag)} <span class="stack">· ${esc(p.stack)}</span></div>
+          <ul>${p.points.map((x) => `<li>${x}</li>`).join("")}</ul>
+        </div>`).join("")}
+      </section>
+    </main>
 
-<div class="wide">
-  <section>
-    ${h2("Experience")}
-    ${[...EXPERIENCE].reverse().map((e) => `<div class="job">
-      <div class="job__top"><div class="job__org">${esc(e.org)} <em>· ${v(e.role)}</em></div><div class="job__when">${v(e.period)} · ${v(e.place)}</div></div>
-      <div class="job__note">${esc(e.orgNote)} · ${v(e.kind)}</div>
-      <ul>${(e.org === "Yantic" ? YANTIC_CV : e.points).map((p) => `<li>${v(p)}</li>`).join("")}</ul>
-    </div>`).join("")}
-  </section>
-  <section class="more">
-    ${h2("Also built")}
-    <ul>${MORE.map((m) => `<li><b>${esc(m.name)}</b><span>${esc(m.what)}</span><span>${esc(m.stack)}</span></li>`).join("")}</ul>
-  </section>
-  <section class="more">
-    ${h2("Coursework")}
-    <p style="font-size:8.3pt;color:var(--muted)">${esc(COURSEWORK.join(" · "))}</p>
-  </section>
-  <div class="foot"><span>${esc(PERSON.name)} · <span class="arf">${esc(PERSON.fullAr)}</span></span><span>Updated ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</span></div>
-</div>
-</body></html>`;
+    <aside>
+      <section>
+        ${h2("Education")}
+        <div class="edu"><b>ENSIA, Higher School of Artificial Intelligence</b><span>State Engineer degree in AI · Algiers</span><small>2023 – 2028</small></div>
+        <div class="edu"><b>Baccalaureate in Mathematics</b><span>With distinction (Très Bien) · Lycée Mohamed Abdou, Miliana</span><small>2023</small></div>
+        <p class="course"><b>Coursework:</b> ${esc(COURSEWORK.join(", "))}.</p>
+      </section>
+      <section>
+        ${h2("Skills")}
+        ${SKILLS.map((g) => `<div class="sk"><b>${esc(g.group)}</b><p>${esc(g.items.join(" · "))}</p></div>`).join("")}
+      </section>
+      <section>
+        ${h2("Also built")}
+        ${ALSO.map((a) => `<div class="sk"><b>${esc(a.name)}${a.link ? ` <a class="go" href="${a.link}">code ↗</a>` : ""}</b><p>${esc(a.what)}</p><p class="stack">${esc(a.stack)}</p></div>`).join("")}
+      </section>
+      <section>
+        ${h2("Languages")}
+        <ul class="langs">${LANGUAGES.map((l) => `<li>${esc(l.name)}<span>${esc(l.level)}</span></li>`).join("")}</ul>
+      </section>
+    </aside>
+  </div>
+  <footer><span>${esc(PERSON.name)}</span><span>Updated ${new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</span></footer>
+</div></body></html>`;
 
 const dir = join(root, "scripts", "cv");
 mkdirSync(dir, { recursive: true });
@@ -179,5 +248,5 @@ const BROWSERS = [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Appli
 const chrome = BROWSERS.find((p) => existsSync(p));
 if (!chrome) throw new Error("No Chrome/Edge found. Set CHROME_PATH.");
 const pdf = join(root, "public", "Abderrahmane-Hababela-CV.pdf");
-execFileSync(chrome, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files", "--virtual-time-budget=6000", `--print-to-pdf=${pdf}`, pathToFileURL(file).href], { stdio: "ignore" });
+execFileSync(chrome, ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files", "--virtual-time-budget=8000", `--print-to-pdf=${pdf}`, pathToFileURL(file).href], { stdio: "ignore" });
 console.log("✓ " + pdf);
