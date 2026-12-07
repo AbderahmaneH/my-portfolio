@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { PERSON, PROJECTS, LANGUAGES } = await import(pathToFileURL(join(root, "src/content/site.ts")).href);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const host = (u) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const host = (u) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 const repo = (slug) => PROJECTS.find((p) => p.slug === slug)?.links?.[0]?.href;
 
 /* ---------------------------------------------------------------- content */
@@ -68,7 +68,7 @@ const PROJECTS_CV = [
     name: "Amphi Locator",
     tag: "Indoor positioning · built the data collection",
     year: "2026",
-    link: "https://github.com/AbderahmaneH/mldatagathering",
+    link: repo("campus"),
     points: [
       "Built the web tool the team used to collect a labelled dataset in ENSIA's amphitheatres (GPS fix and accuracy, room or outside, Wi-Fi RSSI from four access points), the data behind a model that places a phone in one of eight stacked amphitheatres, with GPS-noise handling and outside detection.",
     ],

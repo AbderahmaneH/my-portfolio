@@ -100,7 +100,7 @@ export default async function CasePage({ params }: Props) {
             <div>
               <dt>Links</dt>
               <dd className="facts__links">
-                {p.links.length === 0 && <span style={{ color: "var(--muted)" }}>Company code, private</span>}
+                {p.links.length === 0 && <span style={{ color: "var(--muted)" }}>{/Yantic/.test(p.role) ? "Company code, private" : "Repository is private"}</span>}
                 {p.links.map((l) =>
                   isTodo(l.href) ? (
                     <Fill key={l.label} v={l.href} />

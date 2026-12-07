@@ -18,7 +18,7 @@ export const PERSON = {
   email: "abderahmane.hababela@ensia.edu.dz",
   phone: "+213 540 213 491",
   github: "https://github.com/AbderahmaneH",
-  linkedin: "https://linkedin.com/in/abderahmane-hababela",
+  linkedin: "https://www.linkedin.com/in/abderahmane-hababela-a841482a6",
   cv: `${BASE}/Abderrahmane-Hababela-CV.pdf`,
   site: "https://abderahmaneh.github.io/my-portfolio/",
   portrait: `${BASE}/img/portrait.webp`,
@@ -158,7 +158,7 @@ export const PROJECTS: Project[] = [
       { src: w("urban", "fig-1.webp"), caption: "Growth, 2000 to 2024: two cities expanding, two consolidating." },
       { src: w("urban", "fig-2.webp"), caption: "From the team's presentation: built-up area and sprawl metrics per city.", light: true },
     ],
-    links: [{ label: "Repository", href: "https://github.com/OuassimKacher/urban-sprawl-multidecadal-analysis" }],
+    links: [],
     cv: [
       "Mapped urban growth in Algiers, Oran, Sétif and Ghardaïa (2000–2024) with Landsat on Google Earth Engine and one global XGBoost classifier (88.6% test accuracy), then measured growth and fragmentation.",
     ],
@@ -191,10 +191,7 @@ export const PROJECTS: Project[] = [
       { src: w("campus", "fig-1.webp"), caption: "The data collector I built, as the team used it in the amphitheatres.", light: true },
       { src: w("campus", "fig-2.webp"), caption: "Two levels, eight amphitheatres, one noisy GPS fix filtered into an answer." },
     ],
-    links: [
-      { label: "Repository", href: "https://github.com/OuassimKacher/ensia-amphitheater-localization-system" },
-      { label: "Data collector", href: "https://github.com/AbderahmaneH/mldatagathering" },
-    ],
+    links: [],
     cv: [
       "Built the web data collector (GPS fix, inside/outside label, room, plus RSSI from 4 access points) behind an end-to-end model that locates phones across ENSIA's eight stacked amphitheatres, with GPS noise handling and outside detection.",
     ],
@@ -264,7 +261,7 @@ export const PROJECTS: Project[] = [
       { src: w("qnow", "fig-1.webp"), caption: "The customer's place in line, and the business owner's live waiting list." },
       { src: w("qnow", "fig-2.webp"), caption: "Queues nearby, on the map." },
     ],
-    links: [{ label: "Repository", href: "https://github.com/AbderahmaneH/MobDevProject" }],
+    links: [],
     cv: [
       "Main contributor on a team of four building a Flutter queue app (Bloc, Supabase realtime, Express, FCM) in English, French and Arabic: live waiting lists, nearby queues on a map, and a push when it's your turn.",
     ],
@@ -390,8 +387,8 @@ export const PROJECTS: Project[] = [
 /** Smaller things, listed without a case page. */
 export const MORE: { name: string; what: string; stack: string; href?: string }[] = [
   { name: "Yantic website", what: "The company's trilingual site, with the product catalogue published from the app", stack: "Next.js · Tailwind · Supabase" },
-  { name: "Amphi data collector", what: "The web tool behind the amphitheatre-localization dataset", stack: "JavaScript · Geolocation", href: "https://github.com/AbderahmaneH/mldatagathering" },
-  { name: "QNow backend", what: "Express API for accounts, password resets and push notifications", stack: "Node.js · Express · Firebase Admin", href: "https://github.com/AbderahmaneH/MobDevProject" },
+  { name: "Amphi data collector", what: "The web tool behind the amphitheatre-localization dataset", stack: "JavaScript · Geolocation" },
+  { name: "QNow backend", what: "Express API for accounts, password resets and push notifications", stack: "Node.js · Express · Firebase Admin" },
 ];
 
 export function getProject(slug: string) {
